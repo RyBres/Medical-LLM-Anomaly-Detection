@@ -1,5 +1,5 @@
 KG_SETTINGS = {
-    'embedding_model': 'all-MiniLM-L6-v2',  # Lightweight model
+    'embedding_model': 'all-MiniLM-L6-v2',
     'vector_dimension': 384,
     'top_k_matches': 3,
     'similarity_threshold': 0.6

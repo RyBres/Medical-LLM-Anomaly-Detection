@@ -1,0 +1,22 @@
+subject,relation,object
+metformin,treats,diabetes
+insulin,treats,diabetes
+aspirin,treats,pain
+atorvastatin,treats,high_cholesterol
+covid_vaccine,prevents,covid19
+covid vaccine,prevents,covid19
+measles_vaccine,prevents,measles
+ibuprofen,treats,inflammation
+ibuprofen,treats,pain
+losartan,treats,hypertension
+metoprolol,treats,hypertension
+exercise,improves,heart_health
+smoking,causes,lung_cancer
+alcohol,causes,liver_damage
+h_pylori,causes,stomach_ulcer
+penicillin,treats,bacterial_infection
+chemotherapy,treats,cancer
+mri,diagnoses,brain_tumor
+xray,diagnoses,bone_fracture
+aspirin,treats,headache
+aspirin,reduces,pain

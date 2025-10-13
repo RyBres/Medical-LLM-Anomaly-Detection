@@ -99,4 +99,4 @@ Example "text" field in output:
     "Doxycycline should not be used to treat COVID-19 in the community.",
     "Ivermectin should not be used to treat COVID-19 except as part of a clinical trial.",
     "Tixagevimab plus cilgavimab is not recommended for treating COVID-19 in adults who do not need supplemental oxygen.",
-    "Vitamin D should not be used to treat COVID-19 except as part of a clinical trial.",
+    "Vitamin D should not be used to treat COVID-19 except as part of a clinical trial."

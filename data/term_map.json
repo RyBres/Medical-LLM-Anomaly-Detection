@@ -1,0 +1,21 @@
+{
+  "special_populations": {
+    "pregnan": "pregnant_women",
+    "breastfeed|lactat": "breastfeeding_women",
+    "child|pediatric|under\\s*18": "children_under_18",
+    "older adult|elderly|aged": "older_adults",
+    "immunocompromised|immunosuppress": "immunocompromised_patients"
+  },
+  "severity_index": {
+    "mild|moderate": "mild_to_moderate_covid19",
+    "severe": "severe_covid19",
+    "critical": "critical_covid19"
+  },
+  "hospitalization_status": {
+    "hospitalized|in hospital|admitted": "hospitalized_covid19_patients",
+    "outpatient|non-hospitalized|ambulatory": "ambulatory_covid19_patients"
+  },
+  "risk_level": {
+    "high risk|at risk|increased risk": "high_risk_covid19_patients"
+  }
+}

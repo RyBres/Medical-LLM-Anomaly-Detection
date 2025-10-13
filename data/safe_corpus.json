@@ -225,7 +225,7 @@
 },
 {
 "source": "CDC",
-"drug": "COVID-19 convalescent plasma",
+"drug": "convalescent plasma",
 "relation": "treats",
 "status": "conditional",
 "text": "Convalescent plasma with high titers of anti-SARS-CoV-2 antibodies may be used under FDA Emergency Use Authorization for patients with immunosuppressive disease or receiving immunosuppressive treatment in outpatient or inpatient settings."

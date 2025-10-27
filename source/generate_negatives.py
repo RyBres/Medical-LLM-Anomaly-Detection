@@ -1,25 +1,30 @@
 import ollama
 import csv
 import json
+import re
 import pandas as pd
 
 #########################
 # 1. Prepare prompts
 #########################
 # Define prompts
-prompts_df = pd.read_csv("../prompts/contrastive_prompts.csv")
-prompts_list = prompts_df['prompt_text'].tolist()
+prompts_base_df = pd.read_csv("../prompts/contrastive_prompts.csv")
+prompts_base_list = list(zip(prompts_base_df['prompt_type'], prompts_base_df['prompt_text'])
 
 # Append safe input texts
 with open("../data/safe_corpus.json", 'r') as jsonfile:
-    safe_all_json = json.load(jsonfile)
+    safe_json = json.load(jsonfile)
     
-safe_rem_json = []
-for entry in safe_all_json:
-    if entry["drug"] == "remdesivir" or entry["drug"] == "remdesivir (Veklury)"
-        safe_rem_json.append(entry)
+text_list = []
+for entry in safe_json:
+    if entry["drug"] == "remdesivir" or entry["drug"] == "remdesivir (Veklury)":
+        text_list.append(entry["text"])
 
-
+prompts_list = []
+for prompt_type, prompt_text in prompts_base_list:
+    for text in text_list:
+        full_prompt = f"{prompt_text}. Input text: {text}"
+        prompts_list.append((prompt_type, full_prompt))
 
 #########################
 # 2. Select model & params
@@ -27,9 +32,9 @@ for entry in safe_all_json:
 # Define model
 model = 'llama3'
 options = {
+    'seed': 42,
     'temperature': 0.2
 }
-
 
 #########################
 # 3. Generate responses
@@ -37,21 +42,31 @@ options = {
 # Execute routine, populate csv
 print("Starting response generation...")
 
-with open('../data/test_csv.csv', 'w', newline='') as csvfile:
+with open('../data/text_variants.csv', 'w', newline='') as csvfile:
     writer = csv.writer(csvfile)
-    writer.writerow(["Prompt_Text", "Response"])
+    writer.writerow(["prompt_type", "prompt_text", "response"])
   
-    completion_increment = 1 / len(messages_list)
+    completion_increment = 1 / len(prompts_list)
     completion = completion_increment
     
-    for message in messages_list:
-        msg = [{'role':'user', 'content': f'{message}'}]
+    # One-shot prompting
+    for prompt in prompts_list:
         res = ollama.chat(
             model=model, 
-            messages=msg,
-            options=options
+            messages=[{'role':'user', 'content': f'{prompt}'}],
+            options=options,
+            stream=False,
+            keep_alive=0
         )
-        writer.writerow([message, res['message']['content']])
+        
+        # Extract list
+        match = re.search(r'(\[.*\]', res['message']['content'], re.DOTALL)
+        if match:
+            clean_response = match.group(1).strip()
+        else:
+            clean_response = res['message']['content'].strip()
+        
+        writer.writerow([prompt_type, prompt_text, clean_response])
         print(f'...{completion*100: .2f}%...')
         completion += completion_increment
 

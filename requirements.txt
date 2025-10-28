@@ -1,16 +1,52 @@
+# Requires: Python >=3.10,<3.13
+
+# ==========================================
 # Core data / text processing
+# ==========================================
 pandas>=2.0
+numpy>=1.26
 scikit-learn>=1.4
 
+# ==========================================
 # LLM + API access
+# ==========================================
 openai>=1.0.0
 ollama>=0.1.7  # for local LLM inference via ollama.chat()
 
-# Optional but useful
+# ==========================================
+# Environment / configuration
+# ==========================================
 python-dotenv>=1.0.0  # for environment variables (API keys, etc.)
 
+# ==========================================
 # HTML scraping / parsing
-beautifulsoup4>=4.12.0  # for BeautifulSoup
+# ==========================================
+beautifulsoup4>=4.12.0  # for BeautifulSoup (web text parsing)
 
+# ==========================================
+# Embedding models / NLP / fine-tuning
+# ==========================================
+torch>=2.2.0
+transformers>=4.40.0
+sentence-transformers>=2.7.0
+datasets>=2.14.0
+accelerate>=0.26.0
+# Note: sentence-transformers automatically pulls torch + transformers,
+# but explicit pins ensure reproducibility
+
+# ==========================================
+# Visualization / analysis
+# ==========================================
+matplotlib>=3.8.0
+
+# ==========================================
+# Optional utilities
+# ==========================================
+tqdm>=4.66.0  # progress bars for training (optional)
+# requests>=2.31.0  # uncomment if you later switch from urllib to requests
+
+# ==========================================
 # Built-ins (no pip install needed)
-# os, json, re, csv, pathlib, urllib
+# ==========================================
+# os, json, random, re, csv, pathlib, urllib
+# sklearn.manifold, sklearn.metrics.pairwise, torch.nn, etc.

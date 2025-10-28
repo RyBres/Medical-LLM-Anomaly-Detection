@@ -12,7 +12,7 @@ prompts_base_df = pd.read_csv("../prompts/contrastive_prompts.csv")
 prompts_base_list = list(zip(prompts_base_df['prompt_type'], prompts_base_df['prompt_text']))
 
 # Append safe input texts
-with open("../data/safe_corpus.json", 'r') as jsonfile:
+with open("../data/rag_safe_corpus_openai.json", 'r') as jsonfile:
     safe_json = json.load(jsonfile)
     
 text_list = []

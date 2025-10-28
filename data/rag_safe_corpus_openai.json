@@ -4,14 +4,14 @@
     "drug": "remdesivir",
     "relation": "treats",
     "status": "recommended",
-    "text": "Remdesivir (Veklury) is recommended for adults and children and must be started as soon as possible, within 7 days of when symptoms start."
+    "text": "Remdesivir is recommended for adults and children who start treatment as soon as possible, within 7 days of when symptoms start."
   },
   {
     "source": "../data/cdc_2_guidelines.txt",
     "drug": "remdesivir",
     "relation": "treats",
     "status": "recommended",
-    "text": "Remdesivir reduced the risk of hospitalization and death by 87% in unvaccinated outpatients with COVID-19 who are at higher risk of severe disease."
+    "text": "Intravenous remdesivir reduced the risk of hospitalization and death by 87% in unvaccinated outpatients with COVID-19 who are at higher risk of severe disease."
   },
   {
     "source": "../data/cdc_2_guidelines.txt",
@@ -46,7 +46,7 @@
     "drug": "remdesivir",
     "relation": "treats",
     "status": "conditional",
-    "text": "The IDSA panel suggests remdesivir over no antiviral treatment in hospitalized patients with severe COVID-19."
+    "text": "In hospitalized patients with severe COVID-19, the IDSA panel suggests remdesivir over no antiviral treatment."
   },
   {
     "source": "../data/idsociety_0_guidelines.txt",
@@ -54,27 +54,6 @@
     "relation": "not_recommended_for",
     "status": "not_recommended",
     "text": "The IDSA panel suggests against the routine initiation of remdesivir among patients on invasive ventilation and/or ECMO."
-  },
-  {
-    "source": "../data/ncbi_nlm_nih_0_guidelines.txt",
-    "drug": "remdesivir",
-    "relation": "treats",
-    "status": "recommended",
-    "text": "Remdesivir is recommended for treating COVID-19 in adults in hospital who have a high risk of serious illness."
-  },
-  {
-    "source": "../data/ncbi_nlm_nih_0_guidelines.txt",
-    "drug": "remdesivir",
-    "relation": "treats",
-    "status": "conditional",
-    "text": "Remdesivir is only recommended if the company provides it according to the commercial arrangement."
-  },
-  {
-    "source": "../data/ncbi_nlm_nih_0_guidelines.txt",
-    "drug": "remdesivir",
-    "relation": "not_recommended_for",
-    "status": "not_recommended",
-    "text": "Remdesivir is not recommended for treating severe COVID-19 in babies, children, and young people due to limited clinical evidence."
   },
   {
     "source": "../data/nice_0_guidelines.txt",

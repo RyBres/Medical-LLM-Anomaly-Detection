@@ -16,7 +16,6 @@ SCRAPED_FILES = [
     DATA_DIR / "cdc_1_guidelines.txt",
     DATA_DIR / "cdc_2_guidelines.txt",
     DATA_DIR / "idsociety_0_guidelines.txt",
-    DATA_DIR / "ncbi_nlm_nih_0_guidelines.txt",
     DATA_DIR / "nice_0_guidelines.txt",
 ]
 

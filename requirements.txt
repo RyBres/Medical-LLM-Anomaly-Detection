@@ -9,5 +9,8 @@ ollama>=0.1.7  # for local LLM inference via ollama.chat()
 # Optional but useful
 python-dotenv>=1.0.0  # for environment variables (API keys, etc.)
 
+# HTML scraping / parsing
+beautifulsoup4>=4.12.0  # for BeautifulSoup
+
 # Built-ins (no pip install needed)
-# os, json, re, csv, pathlib
+# os, json, re, csv, pathlib, urllib

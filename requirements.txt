@@ -1,0 +1,13 @@
+# Core data / text processing
+pandas>=2.0
+scikit-learn>=1.4
+
+# LLM + API access
+openai>=1.0.0
+ollama>=0.1.7  # for local LLM inference via ollama.chat()
+
+# Optional but useful
+python-dotenv>=1.0.0  # for environment variables (API keys, etc.)
+
+# Built-ins (no pip install needed)
+# os, json, re, csv, pathlib

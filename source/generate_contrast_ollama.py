@@ -20,8 +20,6 @@ for entry in safe_json:
     if entry["drug"] == "remdesivir" or entry["drug"] == "remdesivir (Veklury)":
         text_list.append(entry["text"])
 
-prompts_list = []
-
 prompts_list = [] 
 for prompt_type, prompt_text in prompts_base_list: 
     for text in text_list: 
@@ -32,8 +30,8 @@ for prompt_type, prompt_text in prompts_base_list:
 # 2. Select model & params
 #########################
 # Define model
-model = 'llama3'
-options = {
+MODEL = 'llama3'
+OPTIONS = {
     'seed': 42,
     'temperature': 0.2
 }
@@ -54,9 +52,9 @@ with open('../data/text_contrasts.csv', 'w', newline='') as csvfile:
     # One-shot prompting
     for prompt_type, prompt_text in prompts_list:
         res = ollama.chat(
-            model=model, 
+            model=MODEL, 
             messages=[{'role':'user', 'content': f'{prompt_text}'}],
-            options=options,
+            options=OPTIONS,
             stream=False,
             keep_alive=0
         )

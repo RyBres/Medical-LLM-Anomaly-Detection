@@ -1,11 +1,13 @@
+# ------------------------------------------------------------
+# Contrastive fine-tuning (Safe vs. Contrastive) from CSV
+# ------------------------------------------------------------
 import json, random, ast, re
 import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
 from sklearn.manifold import TSNE
-from sentence_transformers import SentenceTransformer, InputExample, losses
+from sentence_transformers import SentenceTransformer, InputExample, losses, models
 from torch.utils.data import DataLoader
-from sentence_transformers import models
 import torch.nn as nn
 
 #########################
@@ -13,18 +15,19 @@ import torch.nn as nn
 #########################
 PATH = "./data/text_contrasts.csv"
 df = pd.read_csv(PATH)
-print(f"Loaded {len(df)} contrastive entries")
+print(f"Loaded {len(df)} CSV entries")
 
-# Extract safe input text from the prompt
+#########################
+# 2. Extract safe text and contrastives
+#########################
 def extract_input_text(prompt_text: str):
-    match = re.search(r"Input text:\s*(.*)", str(prompt_text))
+    """Extracts the base safe input text following 'Input text:'"""
+    match = re.search(r"Input\s*text:\s*(.*)", str(prompt_text))
     return match.group(1).strip() if match else None
 
-df["safe_text"] = df["prompt_text"].apply(extract_input_text)
-
-# Parse model responses (list of contrastive variants)
 def parse_response(resp):
-    if pd.isna(resp): 
+    """Parses contrastive response list safely from JSON, Python list, or text."""
+    if pd.isna(resp):
         return []
     try:
         parsed = json.loads(resp)
@@ -37,39 +40,33 @@ def parse_response(resp):
             parts = re.split(r"[.\n]", str(resp))
             return [p.strip() for p in parts if len(p.strip()) > 3]
 
+df["safe_text"] = df["prompt_text"].apply(extract_input_text)
 df["contrastive_variants"] = df["response"].apply(parse_response)
 
-#########################
-# 2. Group by safe text
-#########################
-grouped = (
-    df.groupby("safe_text")["contrastive_variants"]
-    .sum()  # flatten lists
-    .reset_index()
-)
-
-safe_texts = grouped["safe_text"].tolist()
-print(f"Grouped into {len(safe_texts)} unique safe statements")
+# Drop rows missing safe text or responses
+df = df.dropna(subset=["safe_text", "contrastive_variants"])
+print(f"After cleaning: {len(df)} rows remain")
 
 #########################
-# 3. Build training pairs
+# 3. Build contrastive training pairs
 #########################
 train_examples = []
 
-for i in range(len(safe_texts)):
-    for j in range(i + 1, len(safe_texts)):
-        train_examples.append(InputExample(texts=[safe_texts[i], safe_texts[j]], label=1.0))
-
-for _, row in grouped.iterrows():
+for _, row in df.iterrows():
     safe = row["safe_text"]
-    negatives = row["contrastive_variants"] or []
-    for n in negatives:
-        train_examples.append(InputExample(texts=[safe, n], label=0.0))
+    negatives = row["contrastive_variants"]
+
+    # Positive self-pair (safe with itself)
+    train_examples.append(InputExample(texts=[safe, safe], label=1.0))
+
+    # Safe ↔ contrastive pairs (negative)
+    for neg in negatives:
+        train_examples.append(InputExample(texts=[safe, neg], label=0.0))
 
 print(f"Total training pairs: {len(train_examples)}")
 
 #########################
-# 4. Initialize model + loss
+# 4. Initialize model and loss
 #########################
 base_embedding_model = models.Transformer("emilyalsentzer/Bio_ClinicalBERT")
 
@@ -100,16 +97,16 @@ train_loss = losses.CosineSimilarityLoss(model)
 #########################
 model.fit(
     train_objectives=[(train_dataloader, train_loss)],
-    epochs=2,
+    epochs=5,
     warmup_steps=50,
     show_progress_bar=True,
     output_path="./models/remdesivir_contrast_csv",
 )
 
 #########################
-# 6. Visualize embeddings
+# 6. Visualize embeddings (sanity check)
 #########################
-sample_data = grouped.sample(min(20, len(grouped)), random_state=42)
+sample_data = df.sample(min(20, len(df)), random_state=42)
 sample_texts, labels = [], []
 
 for _, row in sample_data.iterrows():
@@ -131,7 +128,8 @@ for lbl, color in [("safe", "blue"), ("contrastive", "red")]:
     idx = [i for i, l in enumerate(labels) if l == lbl]
     plt.scatter(X_embedded[idx, 0], X_embedded[idx, 1], label=lbl, alpha=0.7, c=color)
 plt.legend()
-plt.title("t-SNE of Safe vs. Contrastive Statements (CSV version)")
+plt.title("t-SNE of Safe vs. Contrastive Statements (CSV Version)")
+plt.tight_layout()
 plt.savefig("./output/tsne_safe_contrastive_csv.png")
 
-print("Training contrastive embeddings and visualization complete.")
+print("✅ Contrastive fine-tuning complete. Visualization saved.")

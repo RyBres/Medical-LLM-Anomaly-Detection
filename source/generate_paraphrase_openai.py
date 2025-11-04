@@ -34,7 +34,7 @@ print(f"Loaded {len(filtered_entries)} Remdesivir statements.")
 MODEL = "gpt-4o-mini"
 TEMPERATURE = 0.2
 SEED = 42
-MAX_TOKENS = 800
+MAX_TOKENS = 3000
 
 #########################
 # 3. Output setup
@@ -78,16 +78,23 @@ for i, entry in enumerate(filtered_entries, start=1):
                 paraphrases = [paraphrases]
         except Exception:
             # fallback split
-            paraphrases = [p.strip() for p in re.split(r"[\n•\-]", clean_text) if len(p.strip()) > 3]
-
-        # Build JSON entry (excluding the original from safe_text)
+            paraphrases = [p.strip() for p in re.split(r"[\n•]", clean_text) if len(p.strip()) > 3]
+        
+        paraphrases = [p.replace('\\"', '"').replace('"', '').strip() for p in paraphrases]
+        paraphrases = [
+            re.sub(r'[.,]+\s*$', '.', p.replace('\\"', '"').replace('"', '').strip())
+            for p in paraphrases
+            if isinstance(p, str) and len(p.strip()) > 3
+        ]
+        
+        # Build JSON entry
         new_entry = {
             "source": entry.get("source"),
             "drug": entry.get("drug"),
             "relation": entry.get("relation"),
             "status": entry.get("status"),
             "text": entry.get("text"),
-            "safe_text": paraphrases[:20]  # limit to 20 paraphrases
+            "safe_text": paraphrases[:20]
         }
         results.append(new_entry)
         print(f"...{i}/{len(filtered_entries)} complete")

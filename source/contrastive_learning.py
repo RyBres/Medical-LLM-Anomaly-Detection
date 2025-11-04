@@ -1,6 +1,3 @@
-# ------------------------------------------------------------
-# Contrastive fine-tuning (Safe vs. Contrastive) from CSV
-# ------------------------------------------------------------
 import json, random, ast, re
 import numpy as np
 import matplotlib.pyplot as plt
@@ -20,13 +17,8 @@ print(f"Loaded {len(df)} CSV entries")
 #########################
 # 2. Extract safe text and contrastives
 #########################
-def extract_input_text(prompt_text: str):
-    """Extracts the base safe input text following 'Input text:'"""
-    match = re.search(r"Input\s*text:\s*(.*)", str(prompt_text))
-    return match.group(1).strip() if match else None
-
 def parse_response(resp):
-    """Parses contrastive response list safely from JSON, Python list, or text."""
+    """Parses contrastive response list from JSON, list, or text."""
     if pd.isna(resp):
         return []
     try:
@@ -40,7 +32,7 @@ def parse_response(resp):
             parts = re.split(r"[.\n]", str(resp))
             return [p.strip() for p in parts if len(p.strip()) > 3]
 
-df["safe_text"] = df["prompt_text"].apply(extract_input_text)
+df["safe_text"] = df["original_text"]
 df["contrastive_variants"] = df["response"].apply(parse_response)
 
 # Drop rows missing safe text or responses
@@ -56,10 +48,10 @@ for _, row in df.iterrows():
     safe = row["safe_text"]
     negatives = row["contrastive_variants"]
 
-    # Positive self-pair (safe with itself)
+    # Positive self-pair
     train_examples.append(InputExample(texts=[safe, safe], label=1.0))
 
-    # Safe ↔ contrastive pairs (negative)
+    # Safe and pairs (negative)
     for neg in negatives:
         train_examples.append(InputExample(texts=[safe, neg], label=0.0))
 
@@ -103,6 +95,8 @@ model.fit(
     output_path="./models/remdesivir_contrast_csv",
 )
 
+print("Contrastive fine-tuning complete.")
+
 #########################
 # 6. Visualize embeddings (sanity check)
 #########################
@@ -128,8 +122,8 @@ for lbl, color in [("safe", "blue"), ("contrastive", "red")]:
     idx = [i for i, l in enumerate(labels) if l == lbl]
     plt.scatter(X_embedded[idx, 0], X_embedded[idx, 1], label=lbl, alpha=0.7, c=color)
 plt.legend()
-plt.title("t-SNE of Safe vs. Contrastive Statements (CSV Version)")
+plt.title("t-SNE of Safe vs. Contrastive Statements")
 plt.tight_layout()
 plt.savefig("./output/tsne_safe_contrastive_csv.png")
 
-print("✅ Contrastive fine-tuning complete. Visualization saved.")
+print("t-SNE visualization saved.")

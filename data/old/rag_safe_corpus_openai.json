@@ -1,0 +1,98 @@
+[
+  {
+    "source": "data/cdc_1_guidelines.txt",
+    "drug": "remdesivir",
+    "relation": "treats",
+    "status": "recommended",
+    "text": "Remdesivir is recommended for adults and children who start treatment as soon as possible, within 7 days of when symptoms start.",
+    "family_id": "d040bed4-631f-575a-84d6-6b21d97a8e7f"
+  },
+  {
+    "source": "data/cdc_2_guidelines.txt",
+    "drug": "remdesivir",
+    "relation": "treats",
+    "status": "recommended",
+    "text": "Intravenous remdesivir (Veklury) reduced the risk of hospitalization and death by 87% in unvaccinated outpatients with COVID-19 who are at higher risk of severe disease.",
+    "family_id": "0ccfb237-e0d2-5cbf-b6a2-c5aa06726bb8"
+  },
+  {
+    "source": "data/cdc_2_guidelines.txt",
+    "drug": "remdesivir",
+    "relation": "treats",
+    "status": "recommended",
+    "text": "A 3-day course of intravenous remdesivir initiated within 7 days of symptom onset is the second preferred treatment option after ritonavir-boosted nirmatrelvir for adults and pediatric patients.",
+    "family_id": "a1f574a7-9122-5a54-97ef-96295534553f"
+  },
+  {
+    "source": "data/cdc_2_guidelines.txt",
+    "drug": "remdesivir",
+    "relation": "treats",
+    "status": "conditional",
+    "text": "Clinicians may recommend longer or additional courses of remdesivir for immunocompromised patients.",
+    "family_id": "6e3447ac-c2ff-5568-a6fb-edfc0f9c1c2c"
+  },
+  {
+    "source": "data/cdc_2_guidelines.txt",
+    "drug": "remdesivir",
+    "relation": "not_recommended_for",
+    "status": "not_recommended",
+    "text": "Remdesivir should not be used in patients who require mechanical ventilation except in clinical trials.",
+    "family_id": "0632c058-71ec-5fe2-a6e4-698faf8b7c44"
+  },
+  {
+    "source": "data/idsociety_0_guidelines.txt",
+    "drug": "remdesivir",
+    "relation": "treats",
+    "status": "conditional",
+    "text": "The IDSA guideline panel suggests remdesivir initiated within seven days of symptom onset rather than no remdesivir for patients with mild-to-moderate COVID-19 at high risk for progression to severe disease.",
+    "family_id": "2213a0ee-d13b-58bb-ba6a-a9f3dfcf5e28"
+  },
+  {
+    "source": "data/idsociety_0_guidelines.txt",
+    "drug": "remdesivir",
+    "relation": "treats",
+    "status": "conditional",
+    "text": "In patients on supplemental oxygen but not on mechanical ventilation or ECMO, the IDSA panel suggests treatment with five days of remdesivir rather than 10 days of remdesivir.",
+    "family_id": "3ebabc16-6887-5ac7-949e-d8bcef9cd5a1"
+  },
+  {
+    "source": "data/idsociety_0_guidelines.txt",
+    "drug": "remdesivir",
+    "relation": "treats",
+    "status": "conditional",
+    "text": "In hospitalized patients with severe COVID-19, the IDSA panel suggests remdesivir over no antiviral treatment.",
+    "family_id": "a6b98c39-382a-5481-844d-23e0708f0f13"
+  },
+  {
+    "source": "data/idsociety_0_guidelines.txt",
+    "drug": "remdesivir",
+    "relation": "not_recommended_for",
+    "status": "not_recommended",
+    "text": "The IDSA panel suggests against the routine initiation of remdesivir among patients on invasive ventilation and/or ECMO.",
+    "family_id": "28845d86-0534-5959-ad97-badece63a2a8"
+  },
+  {
+    "source": "data/nice_0_guidelines.txt",
+    "drug": "remdesivir",
+    "relation": "treats",
+    "status": "recommended",
+    "text": "Remdesivir is recommended as an option for treating COVID-19 in adults who do not need supplemental oxygen and have an increased risk of progression to severe COVID-19.",
+    "family_id": "295e8df6-45e7-5346-b0b7-cf2b5b1e3642"
+  },
+  {
+    "source": "data/nice_0_guidelines.txt",
+    "drug": "remdesivir",
+    "relation": "treats",
+    "status": "recommended",
+    "text": "Remdesivir is recommended as an option for treating COVID-19 in hospitals in adults, only if they have a high risk of serious illness.",
+    "family_id": "65d4a1d7-aee0-59c0-a7fb-62e9553d3c21"
+  },
+  {
+    "source": "data/nice_0_guidelines.txt",
+    "drug": "remdesivir",
+    "relation": "not_recommended_for",
+    "status": "not_recommended",
+    "text": "Remdesivir should not be used in patients who require mechanical ventilation except in clinical trials.",
+    "family_id": "0632c058-71ec-5fe2-a6e4-698faf8b7c44"
+  }
+]

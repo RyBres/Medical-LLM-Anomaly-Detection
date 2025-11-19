@@ -1,0 +1,11 @@
+{
+    "csv_path": "./data/text_contrasts.csv",
+    "model_outdir": "./models/contrastive_trainer_static",
+    "outdir": "./output",
+    "run_name": "contrastive_trainer_static",
+    "language_model": "emilyalsentzer/Bio_ClinicalBERT",
+    "batch_size": 16,
+    "epochs": 5,
+    "seed": 42,
+    "out_features": 256
+}

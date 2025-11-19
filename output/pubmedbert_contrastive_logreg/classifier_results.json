@@ -1,0 +1,17 @@
+[
+  {
+    "run_name": "pubmedbert_contrastive_logreg",
+    "csv_path": "./data/text_contrasts.csv",
+    "model_path": "./models/pubmedbert_contrastive",
+    "classifier": "logreg",
+    "use_group_cv": false,
+    "n_outer": 5,
+    "n_inner": 3,
+    "test_size": 0.2,
+    "thr": 0.8916582979031589,
+    "auc": 0.9988580478452946,
+    "ap": 0.9923746066076371,
+    "f1": 0.9839228295819936,
+    "bal_acc": 0.9916104026006501
+  }
+]

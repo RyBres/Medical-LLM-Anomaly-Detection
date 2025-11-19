@@ -1,0 +1,12 @@
+{
+    "csv_path": "./data/text_contrasts.csv",
+    "model_path": "./models/baseline_biobert",
+    "classifier": "logreg",
+    "use_group_cv": false,
+    "n_outer": 5,
+    "n_inner": 3,
+    "test_size": 0.2,
+    "seed": 42,
+    "dim_reduce": null,
+    "run_name": "baseline_logreg_groupCV"
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "run_name": "contrastive_trainer_static_logreg_groupCV",
+    "csv_path": "./data/text_contrasts.csv",
+    "model_path": "./models/contrastive_trainer_static",
+    "classifier": "logreg",
+    "use_group_cv": true,
+    "n_outer": 5,
+    "n_inner": 3,
+    "test_size": 0.2,
+    "thr": 0.8313709033991717,
+    "auc": 0.99681640625,
+    "ap": 0.9603456509987033,
+    "f1": 0.9785932721712538,
+    "bal_acc": 0.995625,
+    "within": 0.9936650464371451,
+    "between": 0.986148499938173,
+    "gap": 0.007516546498972154
+  },
+  {
+    "run_name": "contrastive_trainer_static_logreg_groupCV",
+    "csv_path": "./data/text_contrasts.csv",
+    "model_path": "./models/contrastive_trainer_static",
+    "classifier": "logreg",
+    "use_group_cv": true,
+    "n_outer": 5,
+    "n_inner": 3,
+    "test_size": 0.2,
+    "thr": 0.9197771116790296,
+    "auc": 0.99539453125,
+    "ap": 0.9319640734092669,
+    "f1": 0.9768160741885626,
+    "bal_acc": 0.9903125,
+    "within": 0.9948521929834989,
+    "between": 0.9860267285785482,
+    "gap": 0.00882546440495069
+  }
+]

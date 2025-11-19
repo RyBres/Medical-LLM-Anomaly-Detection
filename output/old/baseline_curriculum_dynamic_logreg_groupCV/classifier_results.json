@@ -1,0 +1,20 @@
+[
+  {
+    "run_name": "baseline_curriculum_dynamic_logreg_groupCV",
+    "csv_path": "./data/text_contrasts.csv",
+    "model_path": "./models/baseline_curriculum_dynamic/final",
+    "classifier": "logreg",
+    "use_group_cv": true,
+    "n_outer": 5,
+    "n_inner": 3,
+    "test_size": 0.2,
+    "thr": 0.8727876467753891,
+    "auc": 0.99462109375,
+    "ap": 0.965694650290101,
+    "f1": 0.9315866084425036,
+    "bal_acc": 0.9853125,
+    "within": 0.9830909545444779,
+    "between": 0.9732589744189708,
+    "gap": 0.009831980125507123
+  }
+]

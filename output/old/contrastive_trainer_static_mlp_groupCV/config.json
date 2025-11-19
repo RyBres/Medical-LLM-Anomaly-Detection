@@ -1,0 +1,12 @@
+{
+    "csv_path": "./data/text_contrasts.csv",
+    "model_path": "./models/contrastive_trainer_static",
+    "classifier": "mlp",
+    "use_group_cv": true,
+    "n_outer": 5,
+    "n_inner": 3,
+    "test_size": 0.2,
+    "seed": 42,
+    "dim_reduce": null,
+    "run_name": "contrastive_trainer_static_mlp_groupCV"
+}

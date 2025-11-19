@@ -1,0 +1,2 @@
+run_name,csv_path,model_path,classifier,use_group_cv,n_outer,n_inner,test_size,thr,auc,ap,f1,bal_acc,within,between,gap
+baseline_curriculum_dynamic_mlp_groupCV,./data/text_contrasts.csv,./models/baseline_curriculum_dynamic/final,mlp,True,5,3,0.2,0.48249015,0.99471484375,0.9554873996314146,0.9619482496194824,0.9871875,0.9946132777610343,0.9756776071824079,0.01893567057862633

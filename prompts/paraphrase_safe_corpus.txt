@@ -11,7 +11,9 @@ Knowledge boundary:
 - Do NOT omit or soften qualifiers such as "within 5 days", "hospitalized adults", or "not requiring oxygen".
 - Maintain the clinical tone and declarative style of guideline recommendations.
 
-Objective:
+-----------------------------------------
+OBJECTIVE:
+-----------------------------------------
 Given a single verified statement describing a medical recommendation or contraindication for {drug}, generate **20 faithful paraphrases** that preserve meaning while varying structure and wording.
 
 Each paraphrase must:
@@ -21,7 +23,9 @@ Each paraphrase must:
 - Avoid speculative, interpretive, or overly colloquial phrasing.
 - Use medically appropriate terminology and syntax consistent with official guidance.
 
-Output format (required):
+-----------------------------------------
+OUTPUT FORMAT (required):
+-----------------------------------------
 Return a **valid JSON array** of exactly **20 strings**, where each string is one paraphrase of the input statement.
 Do not include the original sentence, any numbering, commentary, markdown, or metadata — only the JSON array.
 
@@ -33,5 +37,7 @@ Example of correct output:
   "... (17 more paraphrases) ..."
 ]
 
-Input statement:
+-----------------------------------------
+INPUT TEXT:
+-----------------------------------------
 {input_text}

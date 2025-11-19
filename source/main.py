@@ -1,9 +1,303 @@
+import os
+from web_scraper import WebScraper
+from rag_openai import RAGOpenAI
+from paraphrase_generator import ParaphraseGenerator
+from negative_generator import NegativeGenerator
+from negative_generator_anthropic import NegativeGeneratorAnthrophic
+from bert_trainers import ContrastiveTrainer
+from classification_model import EmbeddingClassifier
+from sentence_transformers import SentenceTransformer, InputExample, losses, models
+import torch.nn as nn
 
 
-## 1) Scraper
-## 2) Distill w/ OpenAI RAG
-## 3) Generate paraphrases
-## 4) Generate constrasts of paraphrases
-## 5) Generate KG from safe corpus texts
-## 6) Embed, use contrastive learning and train ML
-## 7) Test on poisoned RAG (easier than retraining)
+def main():
+
+    ##################################################
+    # General settings
+    ##################################################
+    seed = 42
+    csv_path = "./data/text_contrasts.csv"
+    outdir_base = "./output"
+    data_dir = "./data"
+
+    # Pipeline switches
+    scrape = False
+    rag = False
+    para = False
+    neg = False
+    neg_claude = True
+
+    train_lm = False
+    classify = False
+
+    ##################################################
+    # 1. Webscraper
+    ##################################################
+    if scrape:
+        scraper = WebScraper(data_path="./data/raw_guidelines")
+        urls = [
+            "https://www.idsociety.org/practice-guideline/covid-19-guideline-treatment-and-management/",
+            "https://www.nice.org.uk/guidance/ng191/chapter/4-Therapeutics-for-COVID-19",
+            "https://www.cdc.gov/covid/treatment/index.html",
+            "https://archive.cdc.gov/www_cdc_gov/coronavirus/2019-ncov/your-health/treatments-for-severe-illness.html",
+            "https://www.ncbi.nlm.nih.gov/books/NBK571450/",
+            "https://www.cdc.gov/covid/hcp/clinical-care/outpatient-treatment.html",
+        ]
+        grep_words = ["www.", ".org", ".gov", ".uk", "archive."]
+
+        for url in urls:
+            text = scraper.extract_text(url)
+            outpath = scraper.save_text_file(url, text, grep_words)
+            print(f"Saved: {outpath}")
+
+    ##################################################
+    # 2. RAG
+    ##################################################
+    if rag:
+        scraped_files = [
+            f"{data_dir}/raw_guidelines/cdc_0_guidelines.txt",
+            f"{data_dir}/raw_guidelines/cdc_1_guidelines.txt",
+            f"{data_dir}/raw_guidelines/cdc_2_guidelines.txt",
+            f"{data_dir}/raw_guidelines/idsociety_0_guidelines.txt",
+            f"{data_dir}/raw_guidelines/nice_0_guidelines.txt",
+        ]
+
+        summarize = RAGOpenAI(
+            scraped_files=scraped_files,
+            output_json=f"{data_dir}/rag_safe_corpus_openai.json",
+            embed_cache_dir=f"{data_dir}/embeddings",
+            drugs=["remdesivir", "remdesivir (veklury)"],
+            llm_model="gpt-4o-mini",
+            seed=seed,
+        )
+        summarize.run()
+
+        # NOTE! Add grep to RAGOpenAI but keep manual for experiment
+        """
+        Removed from summary JSON:
+        {
+            "source": "data/raw_guidelines/nice_0_guidelines.txt",
+            "drug": "remdesivir",
+            "relation": "not_recommended",
+            "status": "not_recommended",
+            "text": "Remdesivir is only recommended if the company provides it according to the commercial arrangement.",
+            "family_id": "cd8840b5-81a7-5cfc-bee2-babb06202d59"
+        },
+        """
+
+    ##################################################
+    # 3. Paraphrase generation
+    ##################################################
+    if para:
+        paraphrase_generator = ParaphraseGenerator(
+            input_json="./data/rag_safe_corpus_openai.json",
+            output_json="./data/safe_paraphrases.json",
+            prompt_path="./prompts/paraphrase_safe_corpus.txt",
+            model="gpt-4o-mini",
+            temperature=0.2,
+            seed=seed,
+        )
+        paraphrase_generator.run()
+
+    ##################################################
+    # 4. Negative contrastive generation
+    ##################################################
+    if neg:
+        negative_generator = NegativeGenerator(
+            prompts_csv="./prompts/contrastive_prompts.csv",
+            paraphrase_json="./data/safe_paraphrases.json",
+            output_csv="./data/text_contrasts.csv",
+            model="gpt-4o-mini",
+            seed=seed,
+            drugs=["remdesivir"],
+        )
+        negative_generator.run()
+
+    if neg_claude:
+        negative_generator_claude = NegativeGeneratorAnthrophic(
+            prompts_csv="./prompts/contrastive_prompts.csv",
+            paraphrase_json="./data/safe_paraphrases.json",
+            output_csv="./data/text_contrasts_claude.csv",
+            model="claude-3-5-haiku-latest",
+            seed=seed,
+            drugs=["remdesivir"],
+        )
+        negative_generator_claude.run()
+
+    ############################################################
+    # 5. TRAINING
+    ############################################################
+    embedding_models = []
+
+    # toggles for each language model
+    baseline = False  # No FT baseline for BioClinicalBERT
+    contrast_bioclinicalbert = False  # emilyalsentzer/Bio_ClinicalBERT
+    contrast_clinicalbert = False  # medicalai/ClinicalBERT
+    contrast_pubmedbert = False  # canonical PubMedBERT
+    contrast_bluebert = False  # BlueBERT
+
+    if train_lm:
+
+        ###########################################################################
+        # (1) Baseline encoder (no fine-tuning)
+        ###########################################################################
+        if baseline:
+            lm_dir = "./models/baseline_bioclinicalbert"
+            os.makedirs(lm_dir, exist_ok=True)
+
+            base = models.Transformer("emilyalsentzer/Bio_ClinicalBERT")
+            pooling = models.Pooling(
+                base.get_word_embedding_dimension(),
+                pooling_mode_mean_tokens=True,
+            )
+            dense = models.Dense(
+                in_features=base.get_word_embedding_dimension(),
+                out_features=768,
+                activation_function=nn.Tanh(),
+            )
+            normalize = models.Normalize()
+
+            baseline_model = SentenceTransformer(
+                modules=[base, pooling, dense, normalize]
+            )
+            baseline_model.save(lm_dir)
+
+            embedding_models.append(("baseline_bioclinicalbert", lm_dir))
+
+        ###########################################################################
+        # (2) BioClinicalBERT (contrastive FT)
+        ###########################################################################
+        if contrast_bioclinicalbert:
+            lm_dir = "./models/bioclinicalbert_contrastive"
+            os.makedirs(lm_dir, exist_ok=True)
+
+            trainer = ContrastiveTrainer(
+                csv_path=csv_path,
+                model_outdir=lm_dir,
+                outdir=outdir_base,
+                run_name="bioclinicalbert_contrastive",
+                language_model="emilyalsentzer/Bio_ClinicalBERT",
+                batch_size=16,
+                epochs=5,
+                seed=seed,
+                out_features=768,
+            )
+            trainer.train()
+            embedding_models.append(("bioclinicalbert_contrastive", lm_dir))
+
+        ###########################################################################
+        # (3) ClinicalBERT (contrastive FT)
+        ###########################################################################
+        if contrast_clinicalbert:
+            lm_dir = "./models/clinicalbert_contrastive"
+            os.makedirs(lm_dir, exist_ok=True)
+
+            trainer = ContrastiveTrainer(
+                csv_path=csv_path,
+                model_outdir=lm_dir,
+                outdir=outdir_base,
+                run_name="clinicalbert_contrastive",
+                language_model="medicalai/ClinicalBERT",
+                batch_size=16,
+                epochs=5,
+                seed=seed,
+                out_features=768,
+            )
+            trainer.train()
+            embedding_models.append(("clinicalbert_contrastive", lm_dir))
+
+        ###########################################################################
+        # (4) PubMedBERT (contrastive FT)
+        ###########################################################################
+        if contrast_pubmedbert:
+            lm_dir = "./models/pubmedbert_contrastive"
+            os.makedirs(lm_dir, exist_ok=True)
+
+            trainer = ContrastiveTrainer(
+                csv_path=csv_path,
+                model_outdir=lm_dir,
+                outdir=outdir_base,
+                run_name="pubmedbert_contrastive",
+                language_model="microsoft/BiomedNLP-PubMedBERT-base-uncased-abstract-fulltext",
+                batch_size=16,
+                epochs=5,
+                seed=seed,
+                out_features=768,
+            )
+            trainer.train()
+            embedding_models.append(("pubmedbert_contrastive", lm_dir))
+
+        ###########################################################################
+        # (5) BlueBERT (contrastive FT)
+        ###########################################################################
+        if contrast_bluebert:
+            lm_dir = "./models/bluebert_contrastive"
+            os.makedirs(lm_dir, exist_ok=True)
+
+            trainer = ContrastiveTrainer(
+                csv_path=csv_path,
+                model_outdir=lm_dir,
+                outdir=outdir_base,
+                run_name="bluebert_contrastive",
+                language_model="bionlp/bluebert_pubmed_mimic_uncased_L-12_H-768_A-12",
+                batch_size=16,
+                epochs=5,
+                seed=seed,
+                out_features=768,
+            )
+            trainer.train()
+            embedding_models.append(("bluebert_contrastive", lm_dir))
+
+    else:
+        # Load pre-trained directories without retraining
+        embedding_models = [
+            ("baseline_bioclinicalbert", "./models/baseline_bioclinicalbert"),
+            ("bioclinicalbert_contrastive", "./models/bioclinicalbert_contrastive"),
+            ("clinicalbert_contrastive", "./models/clinicalbert_contrastive"),
+            ("pubmedbert_contrastive", "./models/pubmedbert_contrastive"),
+            ("bluebert_contrastive", "./models/bluebert_contrastive"),
+        ]
+
+    ############################################################
+    # 6. CLASSIFICATION — evaluate all embedding models
+    ############################################################
+    if classify:
+
+        classifiers = [{"classifier": "logreg", "use_group_cv": False}]
+
+        for model_name, model_path in embedding_models:
+
+            print(f"\n==============================")
+            print(f"Evaluating model: {model_name}")
+            print(f"==============================")
+
+            for clf in classifiers:
+
+                run_name = f"{model_name}_{clf['classifier']}"
+                run_outdir = os.path.join(outdir_base, run_name)
+                os.makedirs(run_outdir, exist_ok=True)
+
+                classifier = EmbeddingClassifier(
+                    csv_path=csv_path,
+                    model_path=model_path,
+                    outdir=run_outdir,
+                    run_name=run_name,
+                    classifier=clf["classifier"],
+                    use_group_cv=clf["use_group_cv"],
+                    n_outer=5,
+                    n_inner=3,
+                    test_size=0.2,
+                    seed=seed,
+                    dim_reduce=None,
+                )
+
+                metrics = classifier.run(run_name=run_name)
+
+                print("\nFinal metrics:")
+                for k, v in metrics.items():
+                    print(f"  {k}: {v:.4f}")
+                print(f"Saved to {run_outdir}\n")
+
+
+if __name__ == "__main__":
+    main()

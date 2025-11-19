@@ -10,17 +10,18 @@ joblib>=1.3.0  # for saving and loading trained models
 # LLM + API access
 # ==========================================
 openai>=1.0.0
-ollama>=0.1.7  # for local LLM inference via ollama.chat()
+ollama>=0.1.7
+anthropic>=0.37.0
 
 # ==========================================
 # Environment / configuration
 # ==========================================
-python-dotenv>=1.0.0  # for environment variables (API keys, etc.)
+python-dotenv>=1.0.0
 
 # ==========================================
 # HTML scraping / parsing
 # ==========================================
-beautifulsoup4>=4.12.0  # for BeautifulSoup (web text parsing)
+beautifulsoup4>=4.12.0
 
 # ==========================================
 # Embedding models / NLP / fine-tuning
@@ -30,17 +31,20 @@ transformers>=4.40.0
 sentence-transformers>=2.7.0
 datasets>=2.14.0
 accelerate>=0.26.0
+spacy>=3.7.2
 
 # ==========================================
 # Visualization / analysis
 # ==========================================
 matplotlib>=3.8.0
+seaborn>=0.13.2
+scipy>=1.11.4
+umap-learn>=0.5.8
 
 # ==========================================
 # Optional utilities
 # ==========================================
 tqdm>=4.66.0
-# requests>=2.31.0  # uncomment if switching to requests for scraping
 
 # ==========================================
 # Built-ins (no pip install needed)

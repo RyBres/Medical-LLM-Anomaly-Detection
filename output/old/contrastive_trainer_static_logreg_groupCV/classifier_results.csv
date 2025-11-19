@@ -1,0 +1,3 @@
+run_name,csv_path,model_path,classifier,use_group_cv,n_outer,n_inner,test_size,thr,auc,ap,f1,bal_acc,within,between,gap
+contrastive_trainer_static_logreg_groupCV,./data/text_contrasts.csv,./models/contrastive_trainer_static,logreg,True,5,3,0.2,0.8313709033991717,0.99681640625,0.9603456509987032,0.9785932721712538,0.995625,0.9936650464371451,0.986148499938173,0.0075165464989721
+contrastive_trainer_static_logreg_groupCV,./data/text_contrasts.csv,./models/contrastive_trainer_static,logreg,True,5,3,0.2,0.9197771116790296,0.99539453125,0.9319640734092669,0.9768160741885626,0.9903125,0.9948521929834989,0.9860267285785482,0.00882546440495069

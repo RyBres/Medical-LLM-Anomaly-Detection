@@ -86,7 +86,7 @@ class NegativeGeneratorAnthrophic:
                         messages=[{"role": "user","content": prompt_text}],
                     )
 
-                    content = response.choices[0].message.content.strip()
+                    content = response.content[0].text.strip()
                     clean_response = self._extract_json_list(content)
 
                     writer.writerow([

@@ -1,0 +1,17 @@
+[
+  {
+    "run_name": "deepseek_bluebert_contrastive_logreg",
+    "csv_path": "./data/text_contrasts_deepseek.csv",
+    "model_path": "./models/bluebert_contrastive",
+    "classifier": "logreg",
+    "use_group_cv": false,
+    "n_outer": 5,
+    "n_inner": 3,
+    "test_size": 0.2,
+    "thr": 0.7969432115637674,
+    "auc": 0.9651879981638358,
+    "ap": 0.7629800807052096,
+    "f1": 0.8148148148148148,
+    "bal_acc": 0.9521428869507157
+  }
+]

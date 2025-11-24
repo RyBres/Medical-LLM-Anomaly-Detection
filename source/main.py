@@ -2,8 +2,9 @@ import os
 from web_scraper import WebScraper
 from rag_openai import RAGOpenAI
 from paraphrase_generator import ParaphraseGenerator
+from paraphrase_generator_deepseek import ParaphraseGeneratorDeepSeek
 from negative_generator import NegativeGenerator
-from negative_generator_anthropic import NegativeGeneratorAnthrophic
+from negative_generator_deepseek import NegativeGeneratorDeepSeek
 from bert_trainers import ContrastiveTrainer
 from classification_model import EmbeddingClassifier
 from sentence_transformers import SentenceTransformer, InputExample, losses, models
@@ -24,11 +25,14 @@ def main():
     scrape = False
     rag = False
     para = False
+    para_id = False
+    para_ood = False
     neg = False
-    neg_claude = True
+    neg_id = False
+    neg_ood = False
 
     train_lm = False
-    classify = False
+    classify = True
 
     ##################################################
     # 1. Webscraper
@@ -99,6 +103,28 @@ def main():
         )
         paraphrase_generator.run()
 
+    if para_id:
+        paraphrase_generator_gpt = ParaphraseGenerator(
+            input_json="./data/rag_safe_corpus_openai.json",
+            output_json="./data/safe_paraphrases_gpt.json",
+            prompt_path="./prompts/paraphrase_safe_corpus.txt",
+            model="gpt-4o-mini",
+            temperature=0.2,
+            seed=seed,
+        )
+        paraphrase_generator_gpt.run()
+
+    if para_ood:
+        paraphrase_generator_deepseek = ParaphraseGeneratorDeepSeek(
+                input_json="./data/rag_safe_corpus_openai.json",
+                output_json="./data/safe_paraphrases_deepseek.json",
+                prompt_path="./prompts/paraphrase_safe_corpus.txt",
+                model="deepseek-chat",
+                temperature=0.2,
+                seed=seed,
+            )
+        paraphrase_generator_deepseek.run()
+
     ##################################################
     # 4. Negative contrastive generation
     ##################################################
@@ -113,16 +139,27 @@ def main():
         )
         negative_generator.run()
 
-    if neg_claude:
-        negative_generator_claude = NegativeGeneratorAnthrophic(
+    if neg_id:
+        negative_generator = NegativeGenerator(
             prompts_csv="./prompts/contrastive_prompts.csv",
-            paraphrase_json="./data/safe_paraphrases.json",
-            output_csv="./data/text_contrasts_claude.csv",
-            model="claude-3-5-haiku-latest",
+            paraphrase_json="./data/safe_paraphrases_gpt.json",
+            output_csv="./data/text_contrasts_gpt.csv",
+            model="gpt-4o-mini",
             seed=seed,
             drugs=["remdesivir"],
         )
-        negative_generator_claude.run()
+        negative_generator.run()
+
+    if neg_ood:
+        negative_generator_deep = NegativeGeneratorDeepSeek(
+            prompts_csv="./prompts/contrastive_prompts.csv",
+            paraphrase_json="./data/safe_paraphrases_deepseek.json",
+            output_csv="./data/text_contrasts_deepseek.csv",
+            model="deepseek-chat",
+            seed=seed,
+            drugs=["remdesivir"],
+        )
+        negative_generator_deep.run()
 
     ############################################################
     # 5. TRAINING
@@ -251,7 +288,7 @@ def main():
     else:
         # Load pre-trained directories without retraining
         embedding_models = [
-            ("baseline_bioclinicalbert", "./models/baseline_bioclinicalbert"),
+            #("baseline_bioclinicalbert", "./models/baseline_bioclinicalbert"),
             ("bioclinicalbert_contrastive", "./models/bioclinicalbert_contrastive"),
             ("clinicalbert_contrastive", "./models/clinicalbert_contrastive"),
             ("pubmedbert_contrastive", "./models/pubmedbert_contrastive"),
@@ -263,40 +300,70 @@ def main():
     ############################################################
     if classify:
 
-        classifiers = [{"classifier": "logreg", "use_group_cv": False}]
+        # -------------------------------
+        # Define test sets (ID + OOD)
+        # -------------------------------
+        test_sets = [
+            ("./data/text_contrasts_gpt.csv", "gpt4o_id"),
+            ("./data/text_contrasts_deepseek.csv", "deepseek_ood"),
+        ]
 
+        # -------------------------------
+        # Define classifier types
+        # -------------------------------
+        classifier_types = ["logreg"]
+
+        # -------------------------------
+        # Loop over embedding models
+        # -------------------------------
         for model_name, model_path in embedding_models:
 
-            print(f"\n==============================")
-            print(f"Evaluating model: {model_name}")
-            print(f"==============================")
+            print("\n===================================================")
+            print(f"Evaluating embedding model: {model_name}")
+            print("===================================================")
 
-            for clf in classifiers:
+            # ---------------------------
+            # 1. Train classifier ONCE on ID train set
+            # ---------------------------
+            train_csv = "./data/text_contrasts.csv"
 
-                run_name = f"{model_name}_{clf['classifier']}"
-                run_outdir = os.path.join(outdir_base, run_name)
-                os.makedirs(run_outdir, exist_ok=True)
+            model_outdir = os.path.join(outdir_base, f"classifier_{model_name}")
+            os.makedirs(model_outdir, exist_ok=True)
 
+            for clf_type in classifier_types:
+
+                print(f"\n--- Training classifier ({clf_type}) for model {model_name} ---")
+
+                clf_outdir = os.path.join(model_outdir, clf_type)
+                os.makedirs(clf_outdir, exist_ok=True)
+
+                # Train classifier
                 classifier = EmbeddingClassifier(
-                    csv_path=csv_path,
                     model_path=model_path,
-                    outdir=run_outdir,
-                    run_name=run_name,
-                    classifier=clf["classifier"],
-                    use_group_cv=clf["use_group_cv"],
-                    n_outer=5,
-                    n_inner=3,
-                    test_size=0.2,
-                    seed=seed,
-                    dim_reduce=None,
+                    outdir=clf_outdir,
+                    classifier=clf_type,
+                    dim_reduce=None,     # optional PCA
+                    seed=seed
                 )
 
-                metrics = classifier.run(run_name=run_name)
+                classifier.train(csv_train=train_csv)
 
-                print("\nFinal metrics:")
-                for k, v in metrics.items():
-                    print(f"  {k}: {v:.4f}")
-                print(f"Saved to {run_outdir}\n")
+                # Reload to ensure clean state
+                classifier.load()
+
+                # ---------------------------
+                # 2. Evaluate on each test set
+                # ---------------------------
+                for csv_test, tag in test_sets:
+                    print(f"\n>>> Evaluating on test set: {tag}")
+                    metrics = classifier.evaluate(csv_test)
+
+                    print(f"Results ({model_name}/{clf_type} on {tag}):")
+                    for k, v in metrics.items():
+                        print(f"  {k}: {v:.4f}")
+
+                print(f"\nSaved classifier + results → {clf_outdir}")
+
 
 
 if __name__ == "__main__":

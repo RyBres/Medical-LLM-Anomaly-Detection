@@ -1,0 +1,2 @@
+run_name,csv_path,model_path,classifier,use_group_cv,n_outer,n_inner,test_size,thr,auc,ap,f1,bal_acc
+deepseek_bioclinicalbert_contrastive_logreg,./data/text_contrasts_deepseek.csv,./models/bioclinicalbert_contrastive,logreg,False,5,3,0.2,0.8441211190490312,0.978132954972249,0.8451393372494505,0.8695652173913043,0.9579977465258941

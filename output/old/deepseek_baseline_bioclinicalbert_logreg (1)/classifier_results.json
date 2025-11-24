@@ -1,0 +1,17 @@
+[
+  {
+    "run_name": "deepseek_baseline_bioclinicalbert_logreg",
+    "csv_path": "./data/text_contrasts_deepseek.csv",
+    "model_path": "./models/baseline_bioclinicalbert",
+    "classifier": "logreg",
+    "use_group_cv": false,
+    "n_outer": 5,
+    "n_inner": 3,
+    "test_size": 0.2,
+    "thr": 0.4979904912510148,
+    "auc": 0.6689102564102565,
+    "ap": 0.28898934105052865,
+    "f1": 0.3440453686200378,
+    "bal_acc": 0.610897435897436
+  }
+]

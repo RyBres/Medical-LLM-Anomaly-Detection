@@ -1,0 +1,17 @@
+[
+  {
+    "run_name": "gpt_within_clinicalbert_contrastive_logreg",
+    "csv_path": "./data/text_contrasts.csv",
+    "model_path": "./models/clinicalbert_contrastive",
+    "classifier": "logreg",
+    "use_group_cv": false,
+    "n_outer": 5,
+    "n_inner": 3,
+    "test_size": 0.2,
+    "thr": 0.8798890901715122,
+    "auc": 0.9950404267733601,
+    "ap": 0.9650658985286035,
+    "f1": 0.9681528662420382,
+    "bal_acc": 0.9858006168208718
+  }
+]

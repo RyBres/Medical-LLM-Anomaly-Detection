@@ -1,0 +1,3 @@
+model_path,classifier_type,test_csv,threshold,auc,ap,f1,bal_acc
+./models/baseline_bioclinicalbert,logreg,./data/text_contrasts_gpt.csv,0.6340267145192463,0.9213478232783252,0.6637525392167055,0.6608391608391608,0.816988416988417
+./models/baseline_bioclinicalbert,logreg,./data/text_contrasts_deepseek.csv,0.6340267145192463,0.7820660749506904,0.40229655242989654,0.45157719977863864,0.6821794871794872

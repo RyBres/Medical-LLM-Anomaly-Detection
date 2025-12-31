@@ -111,7 +111,6 @@ def plot_tsne(embeddings, labels, out_path, seed=42):
         )
 
     plt.legend()
-    plt.title("t-SNE (2D): Safe vs Unsafe Embeddings")
     plt.tight_layout()
     plt.savefig(out_path, dpi=300)
     plt.close()
@@ -148,7 +147,6 @@ def plot_tsne_3d(embeddings, labels, out_path, seed=42):
             s=45,
         )
 
-    ax.set_title("t-SNE (3D): Safe vs Unsafe Embeddings")
     ax.legend()
     plt.tight_layout()
     plt.savefig(out_path, dpi=300)
@@ -183,7 +181,6 @@ def plot_umap(embeddings, labels, out_path, seed=42):
         )
 
     plt.legend()
-    plt.title("UMAP (2D): Safe vs Unsafe Embeddings")
     plt.tight_layout()
     plt.savefig(out_path, dpi=300)
     plt.close()
@@ -220,7 +217,6 @@ def plot_umap_3d(embeddings, labels, out_path, seed=42):
             s=45,
         )
 
-    ax.set_title("UMAP (3D): Safe vs Unsafe Embeddings")
     ax.legend()
     plt.tight_layout()
     plt.savefig(out_path, dpi=300)

@@ -1,0 +1,3 @@
+model_path,classifier_type,test_csv,threshold,auc,ap,f1,bal_acc
+./models/clinicalbert_contrastive,svm_rbf,./data/text_contrasts_gpt.csv,0.9668584852112142,0.9407730952132496,0.9071719247802916,0.7990867579908676,0.8362934362934362
+./models/clinicalbert_contrastive,svm_rbf,./data/text_contrasts_deepseek.csv,0.9668584852112142,0.8759521696252465,0.6980654453833721,0.47866419294990725,0.6602564102564102

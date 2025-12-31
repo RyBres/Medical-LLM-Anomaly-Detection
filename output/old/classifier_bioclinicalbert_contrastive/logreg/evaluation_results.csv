@@ -1,0 +1,5 @@
+model_path,classifier_type,test_csv,threshold,auc,ap,f1,bal_acc
+./models/bioclinicalbert_contrastive,logreg,./data/text_contrasts_gpt.csv,0.9492132654236328,0.9213975144477076,0.8992122036275574,0.9276708692767088,0.9458172458172458
+./models/bioclinicalbert_contrastive,logreg,./data/text_contrasts_deepseek.csv,0.9492132654236328,0.7431242603550295,0.5258886321422159,0.6500956022944551,0.7911538461538461
+./models/bioclinicalbert_contrastive,logreg,./data/text_contrasts_gpt.csv,0.9492132654236328,0.9213975144477076,0.8992122036275574,0.9276708692767088,0.9458172458172458
+./models/bioclinicalbert_contrastive,logreg,./data/text_contrasts_deepseek.csv,0.9492132654236329,0.7431242603550295,0.5258886321422159,0.6500956022944551,0.7911538461538461

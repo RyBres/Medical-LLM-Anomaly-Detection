@@ -1,0 +1,3 @@
+model_path,classifier_type,test_csv,threshold,auc,ap,f1,bal_acc
+./models/bluebert_contrastive,mlp,./data/text_contrasts_gpt.csv,0.8114684820175171,0.9542016368271194,0.9100716461548246,0.9062710721510452,0.928056628056628
+./models/bluebert_contrastive,mlp,./data/text_contrasts_deepseek.csv,0.8114684820175171,0.8576129191321499,0.6151953168453766,0.6708307307932542,0.8078205128205128

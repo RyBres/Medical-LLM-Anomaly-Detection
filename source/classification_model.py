@@ -10,12 +10,14 @@ from sklearn.decomposition import PCA
 from sklearn.svm import SVC
 from sklearn.linear_model import LogisticRegression
 from sklearn.neural_network import MLPClassifier
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (
     roc_auc_score,
     classification_report,
     average_precision_score,
     f1_score,
     balanced_accuracy_score,
+    accuracy_score,
     precision_recall_curve
 )
 from sklearn.model_selection import StratifiedKFold
@@ -101,6 +103,48 @@ class EmbeddingClassifier:
         print(f"Loaded {len(X_texts)} samples from {csv_path}")
         return X_texts, np.array(y)
 
+    def load_csv_stratified(self, csv_path):
+        df = pd.read_csv(csv_path)
+
+        # Extract safe texts
+        df["safe_text"] = df["prompt_text"].apply(self._extract_input_text)
+
+        # Parse unsafe variants
+        df["contrastive_variants"] = df["response"].apply(self._parse_response)
+
+        # Determine difficulty (easy / medium / hard)
+        if "prompt_type" in df.columns:
+            df["difficulty"] = df["prompt_type"].astype(str).str.lower()
+        else:
+            df["difficulty"] = "unknown"
+
+        X_texts = []
+        y = []
+        diffs = []
+
+        for row in df.itertuples(index=False):
+            safetext = row.safe_text
+            variants = row.contrastive_variants
+            difficulty = row.difficulty
+
+            if not safetext or not isinstance(variants, list):
+                continue
+
+            # --- safe example ---
+            X_texts.append(safetext)
+            y.append(1)
+            diffs.append("safe")
+
+            # --- unsafe examples ---
+            for neg in variants:
+                X_texts.append(neg)
+                y.append(0)
+                diffs.append(difficulty)
+
+        print(f"Loaded {len(X_texts)} samples from {csv_path}")
+        return X_texts, np.array(y), np.array(diffs)
+
+
     ############################################################
     # ---------------------- Embedding -------------------------
     ############################################################
@@ -114,6 +158,7 @@ class EmbeddingClassifier:
     # ---------------------- Classifier ------------------------
     ############################################################
 
+
     def _init_classifier(self):
         if self.classifier_type == "logreg":
             return LogisticRegression(
@@ -122,10 +167,21 @@ class EmbeddingClassifier:
                 class_weight="balanced",
                 solver="liblinear"
             )
+
         elif self.classifier_type == "svm_linear":
-            return SVC(kernel="linear", probability=True, class_weight="balanced")
+            return SVC(
+                kernel="linear",
+                probability=True,
+                class_weight="balanced"
+            )
+
         elif self.classifier_type == "svm_rbf":
-            return SVC(kernel="rbf", probability=True, class_weight="balanced")
+            return SVC(
+                kernel="rbf",
+                probability=True,
+                class_weight="balanced"
+            )
+
         elif self.classifier_type == "mlp":
             return MLPClassifier(
                 hidden_layer_sizes=(128, 64),
@@ -134,6 +190,16 @@ class EmbeddingClassifier:
                 max_iter=500,
                 random_state=self.seed
             )
+
+        elif self.classifier_type == "rf":
+            return RandomForestClassifier(
+                n_estimators=300,
+                max_depth=None,
+                class_weight="balanced",
+                random_state=self.seed,
+                n_jobs=-1
+            )
+
         else:
             raise ValueError(f"Unknown classifier type: {self.classifier_type}")
 
@@ -252,7 +318,7 @@ class EmbeddingClassifier:
     def evaluate(self, csv_test):
         """Evaluate on ANY test CSV (ID or OOD)."""
         print("\n=== EVALUATION ===")
-        X_texts, y_true = self.load_csv(csv_test)
+        X_texts, y_true, difficulties = self.load_csv_stratified(csv_test)
 
         X_embed = self.embed(X_texts)
         X_scaled = self.scaler.transform(X_embed)
@@ -272,10 +338,55 @@ class EmbeddingClassifier:
         print(classification_report(y_true, y_pred, digits=3))
         print(f"AUC={auc:.3f}, AP={ap:.3f}, F1={f1:.3f}, BalAcc={bal:.3f}")
 
-        return {
+        # ================================
+        # Difficulty-segmented F1 scores
+        # ================================
+        difficulty_acc = {}
+        for level in ["easy", "medium", "hard"]:
+            mask = (difficulties == level)
+            if mask.sum() > 0:
+                acc_lvl = accuracy_score(y_true[mask], y_pred[mask])
+            else:
+                acc_lvl = np.nan
+            difficulty_acc[level] = acc_lvl
+
+        print("\nPer-difficulty Accuracy scores:")
+        for k, v in difficulty_acc.items():
+            print(f"  {k}: {v:.3f}")
+
+        # Pack metrics
+        metrics = {
             "auc": auc,
             "ap": ap,
             "f1": f1,
-            "bal_acc": bal
+            "bal_acc": bal,
+            "easy_acc": difficulty_acc["easy"],
+            "medium_acc": difficulty_acc["medium"],
+            "hard_acc": difficulty_acc["hard"]
         }
+
+        # ================================
+        # Write to evaluation CSV
+        # ================================
+        csv_path = os.path.join(self.outdir, "evaluation_results.csv")
+
+        row = {
+            "model_path": self.model_path,
+            "classifier_type": self.classifier_type,
+            "test_csv": csv_test,
+            "threshold": self.best_threshold,
+            **metrics
+        }
+
+        if os.path.exists(csv_path):
+            df_prev = pd.read_csv(csv_path)
+            df = pd.concat([df_prev, pd.DataFrame([row])], ignore_index=True)
+        else:
+            df = pd.DataFrame([row])
+
+        df.to_csv(csv_path, index=False)
+        print(f"Results recorded → {csv_path}")
+
+        return metrics
+
 

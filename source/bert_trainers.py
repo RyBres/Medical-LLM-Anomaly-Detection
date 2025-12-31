@@ -93,7 +93,7 @@ class ContrastiveTrainer:
         return df
 
     ###########################################################################
-    # EXPLICIT POSITIVE + NEGATIVE PAIRS (old behavior)
+    # EXPLICIT POSITIVE + NEGATIVE PAIRS
     ###########################################################################
     def _organize_by_family(self):
         fams = {}

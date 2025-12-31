@@ -1,0 +1,3 @@
+model_path,classifier_type,test_csv,threshold,auc,ap,f1,bal_acc,easy_acc,medium_acc,hard_acc
+./models/baseline_bluebert,rf,./data/text_contrasts_gpt.csv,0.6093333333333334,0.926266752135478,0.7534297472268457,0.3236245954692556,0.5965250965250966,1.0,1.0,1.0
+./models/baseline_bluebert,rf,./data/text_contrasts_deepseek.csv,0.6093333333333334,0.8341104536489152,0.5162487076724865,0.0,0.5,1.0,1.0,1.0

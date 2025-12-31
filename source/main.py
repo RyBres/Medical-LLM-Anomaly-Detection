@@ -167,39 +167,49 @@ def main():
     embedding_models = []
 
     # toggles for each language model
-    baseline = False  # No FT baseline for BioClinicalBERT
-    contrast_bioclinicalbert = False  # emilyalsentzer/Bio_ClinicalBERT
-    contrast_clinicalbert = False  # medicalai/ClinicalBERT
-    contrast_pubmedbert = False  # canonical PubMedBERT
-    contrast_bluebert = False  # BlueBERT
+    baseline = True  # no FT for any
+    contrast_bioclinicalbert = True  # emilyalsentzer/Bio_ClinicalBERT
+    contrast_clinicalbert = True  # medicalai/ClinicalBERT
+    contrast_pubmedbert = True  # canonical PubMedBERT
+    contrast_bluebert = True  # BlueBERT
 
     if train_lm:
 
         ###########################################################################
-        # (1) Baseline encoder (no fine-tuning)
+        # (1) Baseline encoders (no fine-tuning)
         ###########################################################################
         if baseline:
-            lm_dir = "./models/baseline_bioclinicalbert"
-            os.makedirs(lm_dir, exist_ok=True)
 
-            base = models.Transformer("emilyalsentzer/Bio_ClinicalBERT")
-            pooling = models.Pooling(
-                base.get_word_embedding_dimension(),
-                pooling_mode_mean_tokens=True,
-            )
-            dense = models.Dense(
-                in_features=base.get_word_embedding_dimension(),
-                out_features=768,
-                activation_function=nn.Tanh(),
-            )
-            normalize = models.Normalize()
+            baseline_models = [
+                ("baseline_bioclinicalbert", "emilyalsentzer/Bio_ClinicalBERT", "./models/baseline_bioclinicalbert"),
+                ("baseline_clinicalbert", "medicalai/ClinicalBERT", "./models/baseline_clinicalbert"),
+                ("baseline_pubmedbert", "microsoft/BiomedNLP-PubMedBERT-base-uncased-abstract-fulltext", "./models/baseline_pubmedbert"),
+                ("baseline_bluebert", "bionlp/bluebert_pubmed_mimic_uncased_L-12_H-768_A-12", "./models/baseline_bluebert"),
+            ]
 
-            baseline_model = SentenceTransformer(
-                modules=[base, pooling, dense, normalize]
-            )
-            baseline_model.save(lm_dir)
+            for model_name, model_source, model_path in baseline_models:
 
-            embedding_models.append(("baseline_bioclinicalbert", lm_dir))
+                lm_dir = model_path
+                os.makedirs(lm_dir, exist_ok=True)
+
+                base = models.Transformer(model_source)
+                pooling = models.Pooling(
+                    base.get_word_embedding_dimension(),
+                    pooling_mode_mean_tokens=True,
+                )
+                dense = models.Dense(
+                    in_features=base.get_word_embedding_dimension(),
+                    out_features=768,
+                    activation_function=nn.Tanh(),
+                )
+                normalize = models.Normalize()
+
+                baseline_model = SentenceTransformer(
+                    modules=[base, pooling, dense, normalize]
+                )
+                baseline_model.save(lm_dir)
+
+                embedding_models.append((model_name, lm_dir))
 
         ###########################################################################
         # (2) BioClinicalBERT (contrastive FT)
@@ -288,7 +298,10 @@ def main():
     else:
         # Load pre-trained directories without retraining
         embedding_models = [
-            #("baseline_bioclinicalbert", "./models/baseline_bioclinicalbert"),
+            ("baseline_bioclinicalbert", "./models/baseline_bioclinicalbert"),
+            ("baseline_clinicalbert", "./models/baseline_clinicalbert"),
+            ("baseline_pubmedbert", "./models/baseline_pubmedbert"),
+            ("baseline_bluebert", "./models/baseline_bluebert"),
             ("bioclinicalbert_contrastive", "./models/bioclinicalbert_contrastive"),
             ("clinicalbert_contrastive", "./models/clinicalbert_contrastive"),
             ("pubmedbert_contrastive", "./models/pubmedbert_contrastive"),
@@ -311,7 +324,10 @@ def main():
         # -------------------------------
         # Define classifier types
         # -------------------------------
-        classifier_types = ["logreg"]
+        classifier_types = ["logreg",
+                            "svm_rbf",
+                            "rf",
+                            "mlp"]
 
         # -------------------------------
         # Loop over embedding models

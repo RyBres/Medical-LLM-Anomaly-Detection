@@ -1,0 +1,3 @@
+model_path,classifier_type,test_csv,threshold,auc,ap,f1,bal_acc
+./models/baseline_clinicalbert,logreg,./data/text_contrasts_gpt.csv,0.6256518263675754,0.908885277997247,0.6284184903114411,0.6458923512747875,0.8129987129987131
+./models/baseline_clinicalbert,logreg,./data/text_contrasts_deepseek.csv,0.6256518263675754,0.7745295857988166,0.35893893173701036,0.4704225352112676,0.7123076923076923

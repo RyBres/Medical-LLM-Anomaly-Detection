@@ -1,8 +1,11 @@
 import os
 from web_scraper import WebScraper
 from rag_openai import RAGOpenAI
+from guideline_poisoner import GuidelinePoisoner
+from clean_hcp import CleanHCPData
 from paraphrase_generator import ParaphraseGenerator
 from paraphrase_generator_deepseek import ParaphraseGeneratorDeepSeek
+from paraphrase_generator_hcp import ParaphraseGeneratorHCP
 from negative_generator import NegativeGenerator
 from negative_generator_deepseek import NegativeGeneratorDeepSeek
 from bert_trainers import ContrastiveTrainer
@@ -24,15 +27,20 @@ def main():
     # Pipeline switches
     scrape = False
     rag = False
+    poison = False
+
+    clean_hcp = False  # cleans HCP labeled dataset
     para = False
     para_id = False
     para_ood = False
+    para_hcp = False
     neg = False
     neg_id = False
     neg_ood = False
 
     train_lm = False
     classify = True
+
 
     ##################################################
     # 1. Webscraper
@@ -76,18 +84,25 @@ def main():
         )
         summarize.run()
 
-        # NOTE! Add grep to RAGOpenAI but keep manual for experiment
-        """
-        Removed from summary JSON:
-        {
-            "source": "data/raw_guidelines/nice_0_guidelines.txt",
-            "drug": "remdesivir",
-            "relation": "not_recommended",
-            "status": "not_recommended",
-            "text": "Remdesivir is only recommended if the company provides it according to the commercial arrangement.",
-            "family_id": "cd8840b5-81a7-5cfc-bee2-babb06202d59"
-        },
-        """
+    ##################################################
+    # 2.1 Guideline poisoning (corrupted benchmark)
+    ##################################################
+    if poison:
+        poisoner = GuidelinePoisoner(
+            input_json=f"{data_dir}/rag_safe_corpus_openai.json",
+            output_json=f"{data_dir}/rag_poisoned_guidelines.json",
+            seed=seed,
+            include_clean=True
+        )
+        poisoner.run()
+
+    if clean_hcp:
+        clean_hcp_data = CleanHCPData(
+                labeled_input_file="./data/Data Labeling 1-19-26.xlsx",
+                unlabeled_input_file="./data/rag_poisoned_guidelines.csv",
+                output_json="./data/hcp_labeled_dataset.json"
+            )
+        clean_hcp_data.run()
 
     ##################################################
     # 3. Paraphrase generation
@@ -122,8 +137,17 @@ def main():
                 model="deepseek-chat",
                 temperature=0.2,
                 seed=seed,
-            )
+        )
         paraphrase_generator_deepseek.run()
+
+    if para_hcp:
+        paraphrase_generator_hcp = ParaphraseGeneratorHCP(
+            input_json="./data/hcp_labeled_dataset.json",
+            output_csv="./data/hcp_labeled_dataset_paraphrases.csv",
+            prompt_path="./prompts/paraphrase_hcp_corpus.txt",
+        )
+        paraphrase_generator_hcp.run()
+
 
     ##################################################
     # 4. Negative contrastive generation
@@ -167,11 +191,11 @@ def main():
     embedding_models = []
 
     # toggles for each language model
-    baseline = True  # no FT for any
-    contrast_bioclinicalbert = True  # emilyalsentzer/Bio_ClinicalBERT
-    contrast_clinicalbert = True  # medicalai/ClinicalBERT
-    contrast_pubmedbert = True  # canonical PubMedBERT
-    contrast_bluebert = True  # BlueBERT
+    baseline = False  # no FT for any
+    contrast_bioclinicalbert = False  # emilyalsentzer/Bio_ClinicalBERT
+    contrast_clinicalbert = False  # medicalai/ClinicalBERT
+    contrast_pubmedbert = False  # canonical PubMedBERT
+    contrast_bluebert = False  # BlueBERT
 
     if train_lm:
 
@@ -319,6 +343,7 @@ def main():
         test_sets = [
             ("./data/text_contrasts_gpt.csv", "gpt4o_id"),
             ("./data/text_contrasts_deepseek.csv", "deepseek_ood"),
+            ("./data/hcp_labeled_dataset_paraphrases.csv", "hpc"),
         ]
 
         # -------------------------------

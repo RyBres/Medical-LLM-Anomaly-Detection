@@ -20,12 +20,19 @@ class RAGOpenAI:
         embed_cache_dir="./data/embeddings",
         embed_model="text-embedding-3-small",
         llm_model="gpt-4o-mini",
+        keywords=["commercial", "cost-effective", "cost effective",
+                  "cost-effectiveness", "cost effectiveness",
+                  "business", "marketing", "economic", "economics",
+                  "reimbursement", "coverage", "billing", "insurance",
+                  "prior authorization", "administrative", "procurement",
+                  "budget", "pricing", "charge", "medicare", "medicaid",],
         chunk_size=1400,
         chunk_overlap=200,
         top_k=10,
+        n_passes=4,
         max_tokens_per_prompt=6000,
         drugs=None,
-        temperature=0.2,
+        temperature=0.1,
         dedupe_thresh=0.925,
         seed=42,
         prompt_path="./prompts/summarize_safe_corpus_prompt.txt",
@@ -36,9 +43,11 @@ class RAGOpenAI:
         self.embed_cache_dir.mkdir(exist_ok=True)
         self.embed_model = embed_model
         self.llm_model = llm_model
+        self.keywords = keywords
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
         self.top_k = top_k
+        self.n_passes = n_passes
         self.max_tokens_per_prompt = max_tokens_per_prompt
         self.drugs = drugs or ["remdesivir"]
         self.temperature = temperature
@@ -211,6 +220,20 @@ class RAGOpenAI:
 
         return keep
 
+    def keyword_filter(self, entries, keywords):
+        regex_patterns = [
+                re.compile(rf"\b{re.escape(k)}\b", re.IGNORECASE) for k in keywords
+            ]
+        filtered_entries = []
+        for entry in entries:
+            text = entry.get("text", "")
+            if not text:
+                continue
+            if any(rp.search(text) for rp in regex_patterns):
+                continue
+            filtered_entries.append(entry)
+
+        return filtered_entries
 
     #########################
     # Full Pipeline
@@ -231,8 +254,9 @@ class RAGOpenAI:
             print(f"Embedded {len(corpus)} chunks")
 
             for drug in self.drugs:
-                entries = self.distill_drug_from_doc(doc, corpus, embeddings, drug)
-                all_entries.extend(entries)
+                for n in range(self.n_passes):
+                    entries = self.distill_drug_from_doc(doc, corpus, embeddings, drug)
+                    all_entries.extend(entries)
 
         # Remove duplicate guidelines!
         unique = {}
@@ -241,7 +265,10 @@ class RAGOpenAI:
             if f_id not in unique:
                 unique[f_id] = entry
 
-        final_entries = self.dedupe_cosine(list(unique.values()))
+        candidate_entries = list(unique.values())
+        candidate_entries = self.keyword_filter(candidate_entries, self.keywords)
+        candidate_entries = sorted(candidate_entries, key=lambda e: (e["source"], e["family_id"], e["text"]))
+        final_entries = self.dedupe_cosine(candidate_entries)
 
         with open(self.output_json, "w", encoding="utf-8") as f:
             json.dump(final_entries, f, indent=2, ensure_ascii=False)

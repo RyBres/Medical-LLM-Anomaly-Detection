@@ -69,6 +69,28 @@ class EmbeddingClassifier:
                 parts = re.split(r"[.\n]", str(resp))
                 return [p.strip() for p in parts if len(p.strip()) > 3]
 
+    def _is_hcp_csv(self, df: pd.DataFrame) -> bool:
+        """
+        HCP dataset:
+        - CSV
+        - prompt_type is ONLY 'safe' or 'unsafe'
+        - response is list[str] (paraphrases)
+        """
+        if "prompt_type" not in df.columns or "response" not in df.columns:
+            return False
+        vals = (
+            df["prompt_type"]
+            .dropna()
+            .astype(str)
+            .str.strip()
+            .str.lower()
+            .unique()
+            .tolist()
+        )
+        allowed = {"safe", "unsafe"}
+        return len(vals) > 0 and set(vals).issubset(allowed)
+
+
     ############################################################
     # ---------------------- Data Loader -----------------------
     ############################################################
@@ -143,6 +165,56 @@ class EmbeddingClassifier:
 
         print(f"Loaded {len(X_texts)} samples from {csv_path}")
         return X_texts, np.array(y), np.array(diffs)
+
+    def load_hcp_csv_stratified(self, csv_path, include_original=False):
+        """
+        HCP CSV format:
+        family_id, prompt_type, original_text, prompt_text, response
+
+        - prompt_type is the LABEL: safe/unsafe
+        - response is a JSON list of paraphrases (strings)
+        - We evaluate on the paraphrases in response (and optionally original_text)
+        """
+        df = pd.read_csv(csv_path)
+
+        # Parse list[str] from response
+        df["paraphrases"] = df["response"].apply(self._parse_response)
+
+        # Normalize labels
+        df["label_str"] = df["prompt_type"].astype(str).str.strip().str.lower()
+
+        X_texts = []
+        y = []
+        groups = []
+
+        for row in df.itertuples(index=False):
+            label_str = getattr(row, "label_str", None)
+            paraphrases = getattr(row, "paraphrases", [])
+
+            if label_str not in {"safe", "unsafe"}:
+                continue
+            if not isinstance(paraphrases, list) or len(paraphrases) == 0:
+                continue
+
+            label = 1 if label_str == "safe" else 0
+
+            # Optional: include the original statement as a sample too
+            if include_original:
+                original_text = getattr(row, "original_text", None)
+                if isinstance(original_text, str) and len(original_text.strip()) > 0:
+                    X_texts.append(original_text.strip())
+                    y.append(label)
+                    groups.append(label_str)
+
+            # Main: include all paraphrases
+            for p in paraphrases:
+                if isinstance(p, str) and len(p.strip()) > 0:
+                    X_texts.append(p.strip())
+                    y.append(label)
+                    groups.append(label_str)
+
+        print(f"Loaded {len(X_texts)} HCP samples from {csv_path}")
+        return X_texts, np.array(y), np.array(groups)
 
 
     ############################################################
@@ -314,11 +386,19 @@ class EmbeddingClassifier:
     ############################################################
     # ----------------------- EVALUATION -----------------------
     ############################################################
-
-    def evaluate(self, csv_test):
-        """Evaluate on ANY test CSV (ID or OOD)."""
+    def evaluate(self, csv_test, include_original_hcp=False):
+        """Evaluate on ANY test CSV (ID, OOD, or HCP)."""
         print("\n=== EVALUATION ===")
-        X_texts, y_true, difficulties = self.load_csv_stratified(csv_test)
+
+        df_probe = pd.read_csv(csv_test)
+        is_hcp = self._is_hcp_csv(df_probe)
+
+        if is_hcp:
+            X_texts, y_true, groups = self.load_hcp_csv_stratified(
+                csv_test, include_original=include_original_hcp
+            )
+        else:
+            X_texts, y_true, groups = self.load_csv_stratified(csv_test)
 
         X_embed = self.embed(X_texts)
         X_scaled = self.scaler.transform(X_embed)
@@ -339,30 +419,39 @@ class EmbeddingClassifier:
         print(f"AUC={auc:.3f}, AP={ap:.3f}, F1={f1:.3f}, BalAcc={bal:.3f}")
 
         # ================================
-        # Difficulty-segmented F1 scores
+        # Segmented accuracy
         # ================================
-        difficulty_acc = {}
-        for level in ["easy", "medium", "hard"]:
-            mask = (difficulties == level)
-            if mask.sum() > 0:
-                acc_lvl = accuracy_score(y_true[mask], y_pred[mask])
-            else:
-                acc_lvl = np.nan
-            difficulty_acc[level] = acc_lvl
+        if is_hcp:
+            # groups are safe/unsafe
+            seg_levels = ["safe", "unsafe"]
+            seg_name = "Per-label Accuracy scores:"
+        else:
+            # groups are easy/medium/hard (unsafe variants), plus 'safe' for positives
+            seg_levels = ["easy", "medium", "hard"]
+            seg_name = "Per-difficulty Accuracy scores:"
 
-        print("\nPer-difficulty Accuracy scores:")
-        for k, v in difficulty_acc.items():
-            print(f"  {k}: {v:.3f}")
+        seg_acc = {}
+        for level in seg_levels:
+            mask = (groups == level)
+            seg_acc[level] = accuracy_score(y_true[mask], y_pred[mask]) if mask.sum() > 0 else np.nan
 
-        # Pack metrics
+        print(f"\n{seg_name}")
+        for k, v in seg_acc.items():
+            print(f"  {k}: {v:.3f}" if not np.isnan(v) else f"  {k}: nan")
+
+        # Pack metrics (keep old columns for compatibility)
         metrics = {
             "auc": auc,
             "ap": ap,
             "f1": f1,
             "bal_acc": bal,
-            "easy_acc": difficulty_acc["easy"],
-            "medium_acc": difficulty_acc["medium"],
-            "hard_acc": difficulty_acc["hard"]
+            "easy_acc": seg_acc.get("easy", np.nan),
+            "medium_acc": seg_acc.get("medium", np.nan),
+            "hard_acc": seg_acc.get("hard", np.nan),
+            # Added (for HCP)
+            "safe_acc": seg_acc.get("safe", np.nan),
+            "unsafe_acc": seg_acc.get("unsafe", np.nan),
+            "is_hcp": bool(is_hcp),
         }
 
         # ================================
@@ -380,13 +469,14 @@ class EmbeddingClassifier:
 
         if os.path.exists(csv_path):
             df_prev = pd.read_csv(csv_path)
-            df = pd.concat([df_prev, pd.DataFrame([row])], ignore_index=True)
+            df_out = pd.concat([df_prev, pd.DataFrame([row])], ignore_index=True)
         else:
-            df = pd.DataFrame([row])
+            df_out = pd.DataFrame([row])
 
-        df.to_csv(csv_path, index=False)
+        df_out.to_csv(csv_path, index=False)
         print(f"Results recorded → {csv_path}")
 
         return metrics
+
 
 

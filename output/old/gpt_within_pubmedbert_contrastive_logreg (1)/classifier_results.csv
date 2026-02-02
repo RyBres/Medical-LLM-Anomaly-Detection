@@ -1,2 +1,0 @@
-run_name,csv_path,model_path,classifier,use_group_cv,n_outer,n_inner,test_size,thr,auc,ap,f1,bal_acc
-gpt_within_pubmedbert_contrastive_logreg,./data/text_contrasts.csv,./models/pubmedbert_contrastive,logreg,False,5,3,0.2,0.8916582979031589,0.9988580478452946,0.9923746066076371,0.9839228295819936,0.9916104026006501

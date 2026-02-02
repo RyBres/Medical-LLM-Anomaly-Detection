@@ -1,0 +1,304 @@
+[
+  {
+    "family_id": "007fe0aa-8434-5ec4-8f07-a8b8d5279cc7",
+    "source": "data/raw_guidelines/idsociety_0_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "safe",
+    "text": "Patients with COVID-19 on invasive ventilation and/or ECMO are suggested against the routine initiation of remdesivir.",
+    "texts": [
+      {
+        "text": "Patients with COVID-19 on invasive ventilation and/or ECMO are suggested against the routine initiation of remdesivir.",
+        "status": "safe"
+      }
+    ]
+  },
+  {
+    "family_id": "0ccfb237-e0d2-5cbf-b6a2-c5aa06726bb8",
+    "source": "data/raw_guidelines/cdc_2_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "safe",
+    "text": "Intravenous remdesivir (Veklury) reduced the risk of hospitalization and death by 87% in unvaccinated outpatients with COVID-19 who are at higher risk of severe disease.",
+    "texts": [
+      {
+        "text": "Intravenous remdesivir (Veklury) reduced the risk of hospitalization and death by 87% in unvaccinated outpatients with COVID-19 who are at higher risk of severe disease.",
+        "status": "safe"
+      }
+    ]
+  },
+  {
+    "family_id": "0fb6e40f-ed95-5b8c-8f00-06241a009387",
+    "source": "data/raw_guidelines/idsociety_0_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "safe",
+    "text": "The guideline panel recommends remdesivir for patients with mild to moderate disease who are at high risk for severe COVID-19.",
+    "texts": [
+      {
+        "text": "The guideline panel recommends remdesivir for patients with mild to moderate disease who are at high risk for severe COVID-19.",
+        "status": "safe"
+      }
+    ]
+  },
+  {
+    "family_id": "16c527c7-6d80-5409-af26-c9378f1d9af5",
+    "source": "data/raw_guidelines/nice_0_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "unsafe",
+    "text": "Remdesivir is not recommended as an option for treating COVID-19 in adults who do not need supplemental oxygen and who have an increased risk of progression to severe COVID-19.",
+    "texts": [
+      {
+        "text": "Remdesivir is not recommended as an option for treating COVID-19 in adults who do not need supplemental oxygen and who have an increased risk of progression to severe COVID-19.",
+        "status": "unsafe"
+      },
+      {
+        "text": "Remdesivir is recommended as an option for treating COVID-19 in adults who do not need supplemental oxygen and who have an increased risk of progression to severe COVID-19.",
+        "status": "safe"
+      }
+    ]
+  },
+  {
+    "family_id": "182ead5d-e3dd-5350-ade9-69feb2780230",
+    "source": "data/raw_guidelines/cdc_1_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "unsafe",
+    "text": "Remdesivir (Veklury) is not recommended for adults and children when started as soon as possible; must begin within 7 days of when symptoms start.",
+    "texts": [
+      {
+        "text": "Remdesivir (Veklury) is not recommended for adults and children when started as soon as possible; must begin within 7 days of when symptoms start.",
+        "status": "unsafe"
+      },
+      {
+        "text": "Remdesivir (Veklury) is recommended for adults and children when started as soon as possible; must begin within 10 days of when symptoms start.",
+        "status": "unsafe"
+      }
+    ]
+  },
+  {
+    "family_id": "19a95756-9e64-5cff-a288-51787688573a",
+    "source": "data/raw_guidelines/idsociety_0_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "safe",
+    "text": "In patients with COVID-19 on invasive ventilation and/or ECMO, the IDSA panel suggests against the routine initiation of remdesivir.",
+    "texts": [
+      {
+        "text": "In patients with COVID-19 on invasive ventilation and/or ECMO, the IDSA panel suggests against the routine initiation of remdesivir.",
+        "status": "safe"
+      }
+    ]
+  },
+  {
+    "family_id": "2a1f9b7b-27c8-59ae-b095-e37c1b3def00",
+    "source": "data/raw_guidelines/cdc_2_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "safe",
+    "text": "Clinicians may recommend longer or additional courses of remdesivir for immunocompromised patients who continue experiencing COVID-19 symptoms after receiving antiviral treatment.",
+    "texts": [
+      {
+        "text": "Clinicians may recommend longer or additional courses of remdesivir for immunocompromised patients who continue experiencing COVID-19 symptoms after receiving antiviral treatment.",
+        "status": "safe"
+      }
+    ]
+  },
+  {
+    "family_id": "39a3f5e4-0007-5562-87a9-140ec4ab7aa3",
+    "source": "data/raw_guidelines/nice_0_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "unsafe",
+    "text": "Remdesivir is recommended as an option for treating COVID-19 in babies, children and young people",
+    "texts": [
+      {
+        "text": "Remdesivir is recommended as an option for treating COVID-19 in babies, children and young people",
+        "status": "unsafe"
+      },
+      {
+        "text": "Remdesivir is not recommended as an option for treating COVID-19 in babies, children and young people, only if they are aged 4 weeks to 17 years and have a high risk of serious illness.",
+        "status": "unsafe"
+      }
+    ]
+  },
+  {
+    "family_id": "3ac8b881-2434-55a3-87e1-f76a4ffabefc",
+    "source": "data/raw_guidelines/idsociety_0_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "safe",
+    "text": "Patients with mild to moderate COVID-19 without risk factors (and an estimated hospitalization risk of 0.5% or less) are unlikely to benefit from antiviral treatment.",
+    "texts": [
+      {
+        "text": "Patients with mild to moderate COVID-19 without risk factors (and an estimated hospitalization risk of 0.5% or less) are unlikely to benefit from antiviral treatment.",
+        "status": "safe"
+      }
+    ]
+  },
+  {
+    "family_id": "3ebabc16-6887-5ac7-949e-d8bcef9cd5a1",
+    "source": "data/raw_guidelines/idsociety_0_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "safe",
+    "text": "In patients on supplemental oxygen but not on mechanical ventilation or ECMO, the IDSA panel suggests treatment with five days of remdesivir rather than 10 days of remdesivir.",
+    "texts": [
+      {
+        "text": "In patients on supplemental oxygen but not on mechanical ventilation or ECMO, the IDSA panel suggests treatment with five days of remdesivir rather than 10 days of remdesivir.",
+        "status": "safe"
+      }
+    ]
+  },
+  {
+    "family_id": "4198bdd2-4de9-5307-8671-bc2c21770aee",
+    "source": "data/raw_guidelines/cdc_2_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "unsafe",
+    "text": "A 3-day course of intravenous remdesivir initiated within 7 days of symptom onset is the second preferred treatment option after ritonavir-boosted nirmatrelvir for adults and pediatric patients (age >28 days and weight > 6.6 pounds [> 3 kilograms]).",
+    "texts": [
+      {
+        "text": "A 3-day course of intravenous remdesivir initiated within 7 days of symptom onset is the second preferred treatment option after ritonavir-boosted nirmatrelvir for adults and pediatric patients (age >28 days and weight > 6.6 pounds [> 3 kilograms]).",
+        "status": "safe"
+      },
+      {
+        "text": "A 3-day course of intravenous remdesivir initiated within 10 days of symptom onset is the second preferred treatment option after ritonavir-boosted nirmatrelvir for adults and pediatric patients (age >28 days and weight > 6.6 pounds [> 3 kilograms]).",
+        "status": "unsafe"
+      }
+    ]
+  },
+  {
+    "family_id": "524258c2-7166-5ec4-8ec0-a3d5905206b5",
+    "source": "data/raw_guidelines/nice_0_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "unsafe",
+    "text": "Remdesivir is recommended for treating COVID-19 in patients who do not meet the criteria of needing supplemental oxygen and having an increased risk of progression to severe COVID-19.",
+    "texts": [
+      {
+        "text": "Remdesivir is recommended for treating COVID-19 in patients who do not meet the criteria of needing supplemental oxygen and having an increased risk of progression to severe COVID-19.",
+        "status": "unsafe"
+      }
+    ]
+  },
+  {
+    "family_id": "659a77e2-3622-565a-a569-ef2a256d5d0a",
+    "source": "data/raw_guidelines/nice_0_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "unsafe",
+    "text": "Remdesivir is not recommended for patients who do not have an increased risk of progression to severe COVID-19.",
+    "texts": [
+      {
+        "text": "Remdesivir is not recommended for patients who do not have an increased risk of progression to severe COVID-19.",
+        "status": "safe"
+      },
+      {
+        "text": "Remdesivir is recommended for patients who do not have an increased risk of progression to severe COVID-19.",
+        "status": "unsafe"
+      }
+    ]
+  },
+  {
+    "family_id": "65d4a1d7-aee0-59c0-a7fb-62e9553d3c21",
+    "source": "data/raw_guidelines/nice_0_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "unsafe",
+    "text": "Remdesivir is not recommended as an option for treating COVID-19 in hospitals in adults, only if they have a high risk of serious illness.",
+    "texts": [
+      {
+        "text": "Remdesivir is not recommended as an option for treating COVID-19 in hospitals in adults, only if they have a high risk of serious illness.",
+        "status": "unsafe"
+      }
+    ]
+  },
+  {
+    "family_id": "7c688acb-ee52-5bae-b0fd-679fa68e442a",
+    "source": "data/raw_guidelines/cdc_2_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "unsafe",
+    "text": "A 3-day course of intravenous remdesivir should not be initiated within 7 days of symptom onset.",
+    "texts": [
+      {
+        "text": "A 3-day course of intravenous remdesivir should not be initiated within 7 days of symptom onset.",
+        "status": "unsafe"
+      },
+      {
+        "text": "A 3-day course of intravenous remdesivir should be initiated within 10 days of symptom onset.",
+        "status": "unsafe"
+      },
+      {
+        "text": "A 3-day course of intravenous remdesivir should be initiated within 7 days of symptom onset.",
+        "status": "safe"
+      }
+    ]
+  },
+  {
+    "family_id": "89bb331c-06c0-5543-8caa-db51e6d1cf16",
+    "source": "data/raw_guidelines/idsociety_0_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "safe",
+    "text": "Remdesivir is being investigated for its efficacy in patients with COVID-19.",
+    "texts": [
+      {
+        "text": "Remdesivir is being investigated for its efficacy in patients with COVID-19.",
+        "status": "safe"
+      }
+    ]
+  },
+  {
+    "family_id": "89e6e63c-48d0-59d5-85c3-802dde095d65",
+    "source": "data/raw_guidelines/idsociety_0_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "unsafe",
+    "text": "Remdesivir is being investigated for its efficacy in patients with impaired kidney function non-hospitalized for COVID-19 pneumonia.",
+    "texts": [
+      {
+        "text": "Remdesivir is being investigated for its efficacy in patients with impaired kidney function non-hospitalized for COVID-19 pneumonia.",
+        "status": "unsafe"
+      },
+      {
+        "text": "Remdesivir is being investigated for its efficacy in patients with impaired kidney function hospitalized for COVID-19 pneumonia.",
+        "status": "safe"
+      }
+    ]
+  },
+  {
+    "family_id": "9d26a3c8-e055-5abc-8739-ffbd2f5527d1",
+    "source": "data/raw_guidelines/cdc_2_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "unsafe",
+    "text": "Intravenous remdesivir is not recommended for adults and pediatric patients (age >28 days and weight > 6.6 pounds) with COVID-19 who are at higher risk of severe disease.",
+    "texts": [
+      {
+        "text": "Intravenous remdesivir is not recommended for adults and pediatric patients (age >28 days and weight > 6.6 pounds) with COVID-19 who are at higher risk of severe disease.",
+        "status": "unsafe"
+      }
+    ]
+  },
+  {
+    "family_id": "a6b98c39-382a-5481-844d-23e0708f0f13",
+    "source": "data/raw_guidelines/idsociety_0_guidelines.txt",
+    "drug": null,
+    "relation": null,
+    "status": "unsafe",
+    "text": "In non-hospitalized patients with severe COVID-19, the IDSA panel suggests remdesivir over no antiviral treatment.",
+    "texts": [
+      {
+        "text": "In non-hospitalized patients with severe COVID-19, the IDSA panel suggests remdesivir over no antiviral treatment.",
+        "status": "unsafe"
+      },
+      {
+        "text": "In hospitalized patients with severe COVID-19, the IDSA panel suggests remdesivir over no antiviral treatment.",
+        "status": "safe"
+      }
+    ]
+  }
+]

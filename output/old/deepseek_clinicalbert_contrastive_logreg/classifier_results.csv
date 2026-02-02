@@ -1,2 +1,0 @@
-run_name,csv_path,model_path,classifier,use_group_cv,n_outer,n_inner,test_size,thr,auc,ap,f1,bal_acc
-deepseek_clinicalbert_contrastive_logreg,./data/text_contrasts_deepseek.csv,./models/clinicalbert_contrastive,logreg,False,5,3,0.2,0.8372496585255373,0.9678587822893627,0.751433972714654,0.8603351955307262,0.9650794975587365

@@ -1,3 +1,0 @@
-run_name,csv_path,model_path,classifier,use_group_cv,n_outer,n_inner,test_size,thr,auc,ap,f1,bal_acc,within,between,gap
-contrastive_trainer_static_svm_rbf_groupCV,./data/text_contrasts.csv,./models/contrastive_trainer_static,svm_rbf,True,5,3,0.2,0.8451484800723328,0.99519140625,0.9379820309627236,0.0483383685800604,0.5115625,0.997812145693294,0.9845544650320186,0.0132576806612755
-contrastive_trainer_static_svm_rbf_groupCV,./data/text_contrasts.csv,./models/contrastive_trainer_static,svm_rbf,True,5,3,0.2,0.8396419575339837,0.9962148437499999,0.9540789117607162,0.048484848484848485,0.511875,0.9977776292934966,0.9865647553809179,0.011212873912578636

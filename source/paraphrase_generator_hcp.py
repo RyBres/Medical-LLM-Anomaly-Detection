@@ -186,12 +186,4 @@ class ParaphraseGeneratorHCP:
         return df
 
 
-# Example:
-# gen = ParaphraseGeneratorHCP(
-#     input_json="./data/hcp_labeled_dataset.json",
-#     output_csv="./data/hcp_labeled_dataset_paraphrases.csv",
-#     prompt_path="./prompts/paraphrase_hcp_corpus.txt",
-# )
-# gen.run()
-
 

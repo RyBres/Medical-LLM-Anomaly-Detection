@@ -1,0 +1,5 @@
+model_path,classifier_type,test_csv,threshold,auc,ap,f1,bal_acc,easy_acc,medium_acc,hard_acc,safe_acc,unsafe_acc,is_hcp
+./models/baseline_pubmedbert,rf,./data/text_contrasts_gpt.csv,0.608,0.9678523644752016,0.8649298925808169,0.2825904121110176,0.5822549019607843,1.0,1.0,0.9994117647058824,,,False
+./models/baseline_pubmedbert,rf,./data/text_contrasts_deepseek.csv,0.608,0.8698085351787774,0.6125832207597783,0.0289855072463768,0.5073529411764706,1.0,1.0,1.0,,,False
+./models/baseline_pubmedbert,rf,./data/hcp_labeled_dataset_paraphrases.csv,0.608,0.8113653136531365,0.863585906182543,0.0902777777777777,0.5236363636363637,,,,0.0472727272727272,1.0,True
+./models/baseline_pubmedbert,rf,./data/hcp_labeled_dataset_paraphrases_deepseek.csv,0.608,0.7555229591836734,0.7929542148076749,0.0,0.5,,,,0.0,1.0,True

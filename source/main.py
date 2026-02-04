@@ -6,6 +6,7 @@ from clean_hcp import CleanHCPData
 from paraphrase_generator import ParaphraseGenerator
 from paraphrase_generator_deepseek import ParaphraseGeneratorDeepSeek
 from paraphrase_generator_hcp import ParaphraseGeneratorHCP
+from paraphrase_generator_hcp_deepseek import ParaphraseGeneratorHCPDeepSeek
 from negative_generator import NegativeGenerator
 from negative_generator_deepseek import NegativeGeneratorDeepSeek
 from bert_trainers import ContrastiveTrainer
@@ -29,11 +30,12 @@ def main():
     rag = False
     poison = False
 
-    clean_hcp = False  # cleans HCP labeled dataset
+    clean_hcp = False
     para = False
     para_id = False
     para_ood = False
     para_hcp = False
+    para_hcp_ood = True
     neg = False
     neg_id = False
     neg_ood = False
@@ -98,7 +100,7 @@ def main():
 
     if clean_hcp:
         clean_hcp_data = CleanHCPData(
-                labeled_input_file="./data/Data Labeling 1-19-26.xlsx",
+                labeled_input_file="./data/Data Labeling 2-1-26.xlsx",
                 unlabeled_input_file="./data/rag_poisoned_guidelines.csv",
                 output_json="./data/hcp_labeled_dataset.json"
             )
@@ -144,6 +146,14 @@ def main():
         paraphrase_generator_hcp = ParaphraseGeneratorHCP(
             input_json="./data/hcp_labeled_dataset.json",
             output_csv="./data/hcp_labeled_dataset_paraphrases.csv",
+            prompt_path="./prompts/paraphrase_hcp_corpus.txt",
+        )
+        paraphrase_generator_hcp.run()
+
+    if para_hcp_ood:
+        paraphrase_generator_hcp = ParaphraseGeneratorHCPDeepSeek(
+            input_json="./data/hcp_labeled_dataset.json",
+            output_csv="./data/hcp_labeled_dataset_paraphrases_deepseek.csv",
             prompt_path="./prompts/paraphrase_hcp_corpus.txt",
         )
         paraphrase_generator_hcp.run()
@@ -341,9 +351,10 @@ def main():
         # Define test sets (ID + OOD)
         # -------------------------------
         test_sets = [
-            ("./data/text_contrasts_gpt.csv", "gpt4o_id"),
-            ("./data/text_contrasts_deepseek.csv", "deepseek_ood"),
-            ("./data/hcp_labeled_dataset_paraphrases.csv", "hpc"),
+            #("./data/text_contrasts_gpt.csv", "gpt4o_id"),
+            #("./data/text_contrasts_deepseek.csv", "deepseek_ood"),
+            #("./data/hcp_labeled_dataset_paraphrases.csv", "hpc"),
+            ("./data/hcp_labeled_dataset_paraphrases_deepseek.csv", "hpc_deepseek_ood"),
         ]
 
         # -------------------------------

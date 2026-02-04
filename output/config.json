@@ -1,0 +1,11 @@
+{
+    "csv_path": "./data/text_contrasts.csv",
+    "model_outdir": "./models/bluebert_contrastive",
+    "outdir": "./output",
+    "run_name": "bluebert_contrastive",
+    "language_model": "bionlp/bluebert_pubmed_mimic_uncased_L-12_H-768_A-12",
+    "batch_size": 16,
+    "epochs": 5,
+    "seed": 42,
+    "out_features": 768
+}

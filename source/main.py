@@ -35,13 +35,13 @@ def main():
     para_id = False
     para_ood = False
     para_hcp = False
-    para_hcp_ood = True
+    para_hcp_ood = False
     neg = False
     neg_id = False
     neg_ood = False
 
     train_lm = False
-    classify = True
+    classify = False
 
 
     ##################################################
